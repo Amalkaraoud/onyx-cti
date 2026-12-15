@@ -285,6 +285,13 @@ async def get_current_user(
     # Method 1: Bearer JWT
     if bearer and bearer.credentials:
         payload = verify_token(bearer.credentials)
+        if payload.get("type") == "refresh":
+            # A refresh token lives 30 days; it may only be exchanged at /auth/refresh.
+            raise HTTPException(
+                status_code=401,
+                detail="Refresh tokens cannot be used to call the API",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
         return UserPayload(
             sub=payload.get("sub", ""),
             username=payload.get("username", ""),
