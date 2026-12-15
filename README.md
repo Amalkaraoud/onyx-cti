@@ -17,7 +17,7 @@ ONYX answers three questions for every indicator:
 
 | Question | How ONYX answers it |
 |---|---|
-| Is it still fresh? | Freshness decays from the last time a source *observed* it, with a half-life that depends on the kind of indicator (a cloud address is recycled within hours, a criminal host lasts days). |
+| Is it still fresh? | Freshness decays from the last time a source *observed* it, and halves at every half-life, which depends on the kind of indicator (three days for an address, a year for a file hash). |
 | How many sources really confirm it? | Sources are grouped into lineages. An aggregator that republishes abuse.ch is the same evidence, so ten copies count once. |
 | Does anything contradict it? | A source that later says *benign*, *false positive* or *retracted* lowers the score, with a visible reason. |
 
@@ -32,7 +32,7 @@ Every score comes with its factors, an uncertainty band, the algorithm version a
 | [Indicators](https://amalkaraoud.github.io/CTI-Platform-/indicators/) | Botnet command-and-control addresses scored by the engine, with their breakdown | Real, abuse.ch Feodo Tracker |
 | [Vulnerabilities](https://amalkaraoud.github.io/CTI-Platform-/vulnerabilities/) | CISA KEV catalogue with EPSS when available, search, filters | Real |
 | [Groups](https://amalkaraoud.github.io/CTI-Platform-/actors/) and [ATT&CK](https://amalkaraoud.github.io/CTI-Platform-/attack/) | Technique overlap between groups (weighted Jaccard), never presented as attribution | Real, MITRE ATT&CK |
-| [Methodology](https://amalkaraoud.github.io/CTI-Platform-/methodology/) | Formula, weights, source reliability table, limits, and every source with its licence and retrieval date | Real |
+| [Methodology](https://amalkaraoud.github.io/CTI-Platform-/methodology/) | Formula, weights, source grades (Admiralty scale), half-lives, limits, and every source with its licence and retrieval date | Real |
 
 ![Signal Lab: two scenarios, the real engine recomputing in the browser](docs/images/signal-lab-copies.png)
 
@@ -61,7 +61,7 @@ Details: [architecture](docs/architecture.md), [scoring methodology](docs/method
 
 | Folder | Role | Status |
 |---|---|---|
-| `onyx-core/` | STIX models, scoring engines (`intel/`, `services/decay_engine.py`, `services/confidence_composite.py`), storage clients | Engines: tested, strictly typed |
+| `onyx-core/` | STIX models, the public scoring model (`intel/`), the original platform engines (`services/`), storage clients | Engines: tested, strictly typed |
 | `onyx-pipeline/` | Builds the public dataset from authorised open sources | Tested |
 | `onyx-web/` | Public read-only website (Next.js 15, static export) | Tested; deployed to GitHub Pages by CI |
 | `onyx-api/` | FastAPI backend of the full platform (JWT, RBAC, TAXII 2.1, STIX export, rules) | Unit-tested; not deployed publicly |
@@ -99,7 +99,7 @@ Every pull request runs:
 | Check | Scope |
 |---|---|
 | pytest with line and branch coverage (Python 3.12 and 3.13) | all Python packages except `onyx-nlp`; at least 95% on the scoring engines and the pipeline |
-| Hypothesis property tests | decay and confidence engines, indicator parsing, validation |
+| Hypothesis property tests | public scoring model, original decay and confidence engines, indicator parsing, validation |
 | Ruff and mypy `--strict` | scoring engines and pipeline |
 | TypeScript strict, ESLint, Vitest with coverage | web edition |
 | Playwright on desktop and mobile, axe-core WCAG 2.2 AA | every page, the in-browser engine, keyboard use, no third-party request |

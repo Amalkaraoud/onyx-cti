@@ -1,6 +1,6 @@
 # ADR 0004: Count corroboration by independent lineage, freshness by observation time
 
-Date: 2026-12-15. Status: accepted.
+Date: 2026-12-15. Status: accepted; the choice to build on the original engines is superseded by [ADR 0006](0006-independent-public-scoring-model.md).
 
 ## Context
 

@@ -4,11 +4,11 @@ Measured on **2026-12-15** in a Linux container with 4 vCPUs and 15 GB of RAM, P
 
 ## Engine (Python, native)
 
-Median of repeated calls through `onyx_core.intel.bridge.handle`:
+Median of repeated calls through `onyx_core.intel.bridge.handle`. The `score` row was re-measured with algorithm 3.0.0; the other rows date from the 2.0.0 build of the same day, whose code paths for timelines and group comparison did not change in structure.
 
 | Operation | Input | Median time |
 |---|---|---|
-| `score` | one indicator, 5 observations | 0.166 ms |
+| `score` | one indicator, 5 observations (algorithm 3.0.0) | 0.152 ms |
 | `timeline` | one indicator, default step | 2.31 ms |
 | `compare` | two groups among 174 ATT&CK group profiles (IDF weights over all profiles) | 1.88 ms |
 
@@ -55,7 +55,7 @@ import json, statistics, time
 from onyx_core.intel.bridge import handle
 req = json.dumps({"op": "score", "type": "ipv4", "observations": [
     {"source": s, "last_seen": "2026-12-14T00:00:00Z"} for s in
-    ["abuse_ch_feodo", "spamhaus", "circl_misp", "otx_alienvault", "blocklist_de"]],
+    ["abuse_ch_feodo", "demo-sandbox-lab", "demo-honeypot-net", "demo-sector-isac", "demo-national-cert"]],
     "now": "2026-12-15T00:00:00Z"})
 t = []
 for _ in range(2000):

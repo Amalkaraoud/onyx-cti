@@ -6,7 +6,7 @@ What this project does not do, or has not proved yet. Status as of 2026-12-15.
 
 | Item | Status |
 |---|---|
-| Public site online | **Not deployed yet.** GitHub Pages must be enabled by the repository owner and the branch merged. Until then the live-demo links in the README return 404. |
+| Public site online | **Not deployed yet.** The repository owner must merge the branch, set Pages to GitHub Actions and set the repository variable `ONYX_PUBLISH_PAGES` to `true` ([deployment](deployment.md)). Until then the live-demo links in the README return 404. |
 | CI on GitHub | **Not run yet.** All checks pass locally (see [testing](testing.md)); the first GitHub Actions run is the reference. |
 | EPSS and Feodo Tracker in the dataset | Their hosts were unreachable from the development environment, so they could not be tested live. The code handles them and is tested with recorded fixtures; the GitHub runner is expected to reach them. If not, the pages say "unavailable". |
 | Full platform end to end | Login, PostgreSQL, Neo4j, Celery, TAXII against a real client, the nginx edge: written and unit-tested in parts, never run together. |
@@ -16,7 +16,7 @@ What this project does not do, or has not proved yet. Status as of 2026-12-15.
 
 ## By design
 
-- **Scores are not probabilities.** Source reliabilities and half-lives are expert priors, not learned from labelled data. No precision or recall is claimed. See [methodology](methodology.md#10-known-limits).
+- **Scores are not probabilities.** Grade reliabilities, half-lives and weights of the public model are judgements, not learned from labelled data. No precision or recall is claimed. See [methodology](methodology.md#10-known-limits).
 - **Similarity is not attribution.** Group comparisons show shared techniques only.
 - **Lineages rely on declared upstreams.** An aggregator that hides its source is counted as independent.
 - **The public edition knows nothing about the visitor's organisation**, so context relevance is a neutral prior.
