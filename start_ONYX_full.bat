@@ -51,7 +51,7 @@ echo.
 echo [4/6] Lancement du Backend ONYX (FastAPI)...
 set STANDALONE_MODE=true
 set PYTHONPATH=%CORE_DIR%;%NLP_DIR%;%API_DIR%
-start "ONYX Backend" cmd /k "title ONYX Backend Logs && color 0b && echo [BACKEND] Demarrage... && cd /d "%API_DIR%" && py -m uvicorn onyx_api.main:app --host 0.0.0.0 --port 8000 --reload || (echo [ERREUR] Crash du Backend && pause)"
+start "ONYX Backend" cmd /k "title ONYX Backend Logs && color 0b && echo [BACKEND] Demarrage... && cd /d "%API_DIR%" && py -m uvicorn onyx_api.main:app --host 127.0.0.1 --port 8000 --reload || (echo [ERREUR] Crash du Backend && pause)"
 echo [OK] Backend lance en arriere-plan.
 echo.
 
