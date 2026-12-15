@@ -17,12 +17,15 @@ def make(net, **kw):
     return f, sleeps
 
 
-@pytest.mark.parametrize("url,msg", [
-    ("http://raw.githubusercontent.com/a", "non-HTTPS"),
-    ("https://evil.example/a", "allowlist"),
-    ("https://user:pw@raw.githubusercontent.com/a", "credentials"),
-    ("file:///etc/passwd", "non-HTTPS"),
-])
+@pytest.mark.parametrize(
+    "url,msg",
+    [
+        ("http://raw.githubusercontent.com/a", "non-HTTPS"),
+        ("https://evil.example/a", "allowlist"),
+        ("https://user:pw@raw.githubusercontent.com/a", "credentials"),
+        ("file:///etc/passwd", "non-HTTPS"),
+    ],
+)
 def test_refuses_urls_outside_policy(url, msg):
     f, _ = make(FakeNet({}))
     with pytest.raises(FetchError, match=msg):
@@ -117,8 +120,7 @@ def test_seed_cache_requires_cache_dir(tmp_path):
 def test_rate_limit_waits_between_calls_to_one_host():
     clock = iter([0.0, 0.2, 1.2])
     sleeps: list[float] = []
-    f = Fetcher(opener=FakeNet({"/x/y.json": b"{}"}), sleep=sleeps.append, clock=lambda: next(clock),
-                min_interval=1.0)
+    f = Fetcher(opener=FakeNet({"/x/y.json": b"{}"}), sleep=sleeps.append, clock=lambda: next(clock), min_interval=1.0)
     f.get(URL)
     f.get(URL)
     assert sleeps and abs(sleeps[0] - 0.8) < 1e-9
@@ -133,3 +135,24 @@ def test_unexpected_non_retryable_status_fails_fast():
     with pytest.raises(FetchError, match="HTTP 204"):
         f.get(URL)
     assert not sleeps
+
+
+def test_stale_copy_is_served_only_when_allowed(tmp_path):
+    good, _ = make(FakeNet({"/x/y.json": b'{"v": 1}'}), cache_dir=tmp_path)
+    first = good.get(URL)
+
+    def down(req):
+        raise urllib.error.URLError("unreachable")
+
+    strict, _ = make(FakeNet({"/x/y.json": down}), cache_dir=tmp_path, retries=0)
+    with pytest.raises(FetchError, match="gave up"):
+        strict.get(URL)
+
+    lenient, _ = make(FakeNet({"/x/y.json": down}), cache_dir=tmp_path, retries=0, stale_ok=True)
+    stale = lenient.get(URL)
+    assert stale.from_cache and stale.body == first.body
+    assert stale.retrieved_at == first.retrieved_at  # the original date is kept
+
+    nothing, _ = make(FakeNet({"/x/y.json": down}), cache_dir=tmp_path / "empty", retries=0, stale_ok=True)
+    with pytest.raises(FetchError, match="gave up"):
+        nothing.get(URL)

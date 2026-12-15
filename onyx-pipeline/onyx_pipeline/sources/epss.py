@@ -6,7 +6,7 @@ from collections.abc import Iterable
 from typing import Any
 from urllib.parse import quote
 
-from ..fetch import Fetcher
+from ..fetch import Fetcher, FetchResult
 from ..provenance import EPSS
 from ..validate import CVE_RE, RecordError, unit_float, utc_iso
 
@@ -53,11 +53,14 @@ def parse_page(payload: Any) -> tuple[dict[str, dict[str, Any]], int]:
     return out, rejected
 
 
-def collect(fetcher: Fetcher, cves: Iterable[str]) -> tuple[dict[str, dict[str, Any]], int, list[str]]:
-    """Return (scores, rejected, digests). Raises FetchError if any batch fails."""
+def collect(
+    fetcher: Fetcher, cves: Iterable[str]
+) -> tuple[dict[str, dict[str, Any]], int, list[str], list[FetchResult]]:
+    """Return (scores, rejected, digests, results). Raises FetchError if any batch fails."""
     scores: dict[str, dict[str, Any]] = {}
     rejected = 0
     digests: list[str] = []
+    results: list[FetchResult] = []
     for batch in batches(cves):
         url = f"{EPSS.url}?cve={quote(','.join(batch), safe=',-')}&limit={len(batch)}"
         res = fetcher.get(url)
@@ -65,4 +68,5 @@ def collect(fetcher: Fetcher, cves: Iterable[str]) -> tuple[dict[str, dict[str, 
         scores.update(page)
         rejected += bad
         digests.append(res.sha256)
-    return scores, rejected, digests
+        results.append(res)
+    return scores, rejected, digests, results

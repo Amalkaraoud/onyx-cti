@@ -33,18 +33,21 @@ def parse(payload: Any) -> tuple[list[dict[str, Any]], int]:
             status = text(row.get("status"), 20).lower()
             first_seen = utc_iso(row.get("first_seen"), field="first_seen", required=True)
             last_online = utc_iso(row.get("last_online"), field="last_online")
-            rec = merged.setdefault(ind.value, {
-                "type": ind.type,
-                "value": ind.value,
-                "ports": [],
-                "malware": [],
-                "status": "offline",
-                "country": None,
-                "as_number": None,
-                "as_name": None,
-                "first_seen": first_seen,
-                "last_online": last_online,
-            })
+            rec = merged.setdefault(
+                ind.value,
+                {
+                    "type": ind.type,
+                    "value": ind.value,
+                    "ports": [],
+                    "malware": [],
+                    "status": "offline",
+                    "country": None,
+                    "as_number": None,
+                    "as_name": None,
+                    "first_seen": first_seen,
+                    "last_online": last_online,
+                },
+            )
             if port and port not in rec["ports"]:
                 rec["ports"].append(port)
             mal = text(row.get("malware"), 60)

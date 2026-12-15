@@ -20,15 +20,25 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--out", type=Path, required=True)
     b.add_argument("--cache", type=Path, default=Path(".cache/onyx-pipeline"))
     b.add_argument("--offline", action="store_true", help="use cached copies only")
+    b.add_argument(
+        "--allow-stale",
+        action="store_true",
+        help="if a download fails, use the last cached copy (its original date is kept)",
+    )
     b.add_argument("--now", help="evaluation time (ISO-8601, UTC); default: current time")
     b.add_argument("--sources", default=",".join(REGISTRY), help="comma-separated source ids")
-    b.add_argument("--seed", action="append", default=[], metavar="SOURCE_ID=FILE",
-                   help="use a file already downloaded for a source (stored in the cache)")
+    b.add_argument(
+        "--seed",
+        action="append",
+        default=[],
+        metavar="SOURCE_ID=FILE",
+        help="use a file already downloaded for a source (stored in the cache)",
+    )
     b.add_argument("--strict", action="store_true", help="fail if ATT&CK or KEV is unavailable")
     args = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
-    fetcher = Fetcher(cache_dir=args.cache, offline=args.offline)
+    fetcher = Fetcher(cache_dir=args.cache, offline=args.offline, stale_ok=args.allow_stale)
     for item in args.seed:
         sid, _, path = item.partition("=")
         info = REGISTRY.get(sid)

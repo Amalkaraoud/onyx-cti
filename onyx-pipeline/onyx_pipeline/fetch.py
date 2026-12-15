@@ -61,7 +61,8 @@ Opener = Callable[[urllib.request.Request, float], Any]
 
 
 def _default_opener(req: urllib.request.Request, timeout: float) -> Any:  # pragma: no cover - network
-    return urllib.request.urlopen(req, timeout=timeout)
+    # The URL was checked by Fetcher._check_url: HTTPS only, allowlisted host, no credentials.
+    return urllib.request.urlopen(req, timeout=timeout)  # noqa: S310
 
 
 class Fetcher:
@@ -70,6 +71,7 @@ class Fetcher:
         *,
         cache_dir: Path | None = None,
         offline: bool = False,
+        stale_ok: bool = False,
         max_bytes: int = 80 * 1024 * 1024,
         timeout: float = 30.0,
         retries: int = 4,
@@ -82,6 +84,7 @@ class Fetcher:
     ) -> None:
         self.cache_dir = cache_dir
         self.offline = offline
+        self.stale_ok = stale_ok
         self.max_bytes = max_bytes
         self.timeout = timeout
         self.retries = retries
@@ -128,22 +131,39 @@ class Fetcher:
         return body
 
     # -- public ----------------------------------------------------------
+    def _from_cache(self, url: str, cache: Path | None) -> FetchResult | None:
+        if not (cache and cache.exists()):
+            return None
+        body = cache.read_bytes()
+        meta = cache.with_suffix(".json")
+        when = json.loads(meta.read_text())["retrieved_at"] if meta.exists() else None
+        return FetchResult(url, body, when or "unknown", hashlib.sha256(body).hexdigest(), True)
+
     def get(self, url: str) -> FetchResult:
         host = self._check_url(url)
         cache = self._cache_path(url)
         if self.offline:
-            if cache and cache.exists():
-                body = cache.read_bytes()
-                meta = cache.with_suffix(".json")
-                when = json.loads(meta.read_text())["retrieved_at"] if meta.exists() else None
-                return FetchResult(url, body, when or "unknown", hashlib.sha256(body).hexdigest(), True)
+            cached = self._from_cache(url, cache)
+            if cached:
+                return cached
             raise FetchError(f"offline and no cached copy of {short_url(url)}")
+        try:
+            return self._get_online(url, host, cache)
+        except FetchError:
+            # With stale_ok, the last good copy is served instead. Its retrieved_at
+            # stays the original download time, so the published freshness is honest.
+            cached = self._from_cache(url, cache) if self.stale_ok else None
+            if cached:
+                return cached
+            raise
+
+    def _get_online(self, url: str, host: str, cache: Path | None) -> FetchResult:
 
         attempt = 0
         last_error = "unknown error"
         while attempt <= self.retries:
             self._throttle(host)
-            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})  # noqa: S310
             try:
                 with self._open(req, self.timeout) as resp:
                     status = getattr(resp, "status", 200)
@@ -164,7 +184,7 @@ class Fetcher:
             attempt += 1
             if attempt <= self.retries:
                 # Exponential backoff with jitter so CI retries do not stampede.
-                self._sleep(self.backoff * (2 ** (attempt - 1)) * (0.75 + random.random() / 2))
+                self._sleep(self.backoff * (2 ** (attempt - 1)) * (0.75 + random.random() / 2))  # noqa: S311 - jitter, not security
         else:
             raise FetchError(f"{short_url(url)}: gave up after {self.retries + 1} attempts ({last_error})")
 

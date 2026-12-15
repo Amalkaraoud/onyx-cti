@@ -29,32 +29,50 @@ def same_start_divergent(base: datetime) -> dict[str, Any]:
         return {"source": source, "first_seen": _t(base, day), "last_seen": _t(base, day)}
 
     a = [
-        seen("abuse_ch_feodo", 0), seen("spamhaus", 2), seen("circl_misp", 5),
-        seen("emerging_threats", 9), seen("spamhaus", 14), seen("abuse_ch_feodo", 20),
-        seen("circl_misp", 25), seen("abuse_ch_feodo", 28),
+        seen("abuse_ch_feodo", 0),
+        seen("spamhaus", 2),
+        seen("circl_misp", 5),
+        seen("emerging_threats", 9),
+        seen("spamhaus", 14),
+        seen("abuse_ch_feodo", 20),
+        seen("circl_misp", 25),
+        seen("abuse_ch_feodo", 28),
     ]
     b = [
         seen("abuse_ch_feodo", 0),
-        {"source": "microsoft_mstic", "verdict": "false_positive", "published": _t(base, 12),
-         "reference": "Synthetic vendor note: shared hosting address, reported in error."},
+        {
+            "source": "microsoft_mstic",
+            "verdict": "false_positive",
+            "published": _t(base, 12),
+            "reference": "Synthetic vendor note: shared hosting address, reported in error.",
+        },
     ]
     return {
         "id": "same-start-divergent",
         "step_hours": 12,
         "title": "Same starting score, opposite futures",
-        "question": "Two addresses enter the platform on the same day with the same score. Why do they end so far apart?",
+        "question": (
+            "Two addresses enter the platform on the same day with the same score. Why do they end so far apart?"
+        ),
         "indicators": [
-            {"label": "203.0.113.10", "type": "ipv4", "observations": a,
-             "story": "Three more independent sources confirm it and keep seeing it active."},
-            {"label": "203.0.113.20", "type": "ipv4", "observations": b,
-             "story": "Nobody sees it again, then a vendor reports it as a false positive."},
+            {
+                "label": "203.0.113.10",
+                "type": "ipv4",
+                "observations": a,
+                "story": "Three more independent sources confirm it and keep seeing it active.",
+            },
+            {
+                "label": "203.0.113.20",
+                "type": "ipv4",
+                "observations": b,
+                "story": "Nobody sees it again, then a vendor reports it as a false positive.",
+            },
         ],
     }
 
 
 def copies_vs_independent(base: datetime) -> dict[str, Any]:
-    original = {"source": "blocklist_de", "first_seen": _t(base, 0), "last_seen": _t(base, 0),
-                "published": _t(base, 0)}
+    original = {"source": "blocklist_de", "first_seen": _t(base, 0), "last_seen": _t(base, 0), "published": _t(base, 0)}
     # Aggregators republish the original report later; their copy carries the
     # original sighting time, not a new one.
     copies = [
@@ -72,10 +90,18 @@ def copies_vs_independent(base: datetime) -> dict[str, Any]:
         "title": "Five mentions are not five confirmations",
         "question": "One address appears in five feeds, another in three. Which one is better corroborated?",
         "indicators": [
-            {"label": "198.51.100.7", "type": "ipv4", "observations": [original, *copies],
-             "story": "One original report, republished by four aggregators."},
-            {"label": "198.51.100.8", "type": "ipv4", "observations": independent,
-             "story": "Three sources that each observed it on their own."},
+            {
+                "label": "198.51.100.7",
+                "type": "ipv4",
+                "observations": [original, *copies],
+                "story": "One original report, republished by four aggregators.",
+            },
+            {
+                "label": "198.51.100.8",
+                "type": "ipv4",
+                "observations": independent,
+                "story": "Three sources that each observed it on their own.",
+            },
         ],
     }
 
@@ -88,8 +114,10 @@ def build(now: datetime, days: int = 30) -> list[dict[str, Any]]:
             final = score_indicator(ind["type"], ind["observations"], now=now)
             ind["final"] = final.to_dict()
             ind["naive_mentions"] = naive_corroboration_count(final_obs(ind["observations"]))
-            ind["timeline"] = [p.to_dict() for p in score_timeline(
-                ind["type"], ind["observations"], end=now, step_hours=sc["step_hours"])]
+            ind["timeline"] = [
+                p.to_dict()
+                for p in score_timeline(ind["type"], ind["observations"], end=now, step_hours=sc["step_hours"])
+            ]
         sc["synthetic"] = True
         sc["evaluated_at"] = now.isoformat().replace("+00:00", "Z")
         out.append(sc)

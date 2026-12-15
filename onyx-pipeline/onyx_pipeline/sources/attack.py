@@ -72,18 +72,24 @@ def parse(bundle: Any) -> tuple[dict[str, Any], int]:
                 short = text(obj.get("x_mitre_shortname"), 60)
                 if ta_id and short:
                     tactic_objs[str(obj.get("id"))] = {
-                        "id": text(ta_id, 10), "shortname": short,
+                        "id": text(ta_id, 10),
+                        "shortname": short,
                         "name": text(obj.get("name"), 80, required=True, field="name"),
                     }
             elif kind == "attack-pattern" and _active(obj):
                 tid, url = _external_id(obj)
                 if not tid or not ATTACK_TECHNIQUE_RE.match(tid):
                     raise RecordError("technique without a valid ATT&CK id")
-                tactics = sorted({
-                    p["phase_name"] for p in obj.get("kill_chain_phases") or []
-                    if isinstance(p, dict) and p.get("kill_chain_name") == "mitre-attack"
-                    and isinstance(p.get("phase_name"), str) and len(p["phase_name"]) < 60
-                })
+                tactics = sorted(
+                    {
+                        p["phase_name"]
+                        for p in obj.get("kill_chain_phases") or []
+                        if isinstance(p, dict)
+                        and p.get("kill_chain_name") == "mitre-attack"
+                        and isinstance(p.get("phase_name"), str)
+                        and len(p["phase_name"]) < 60
+                    }
+                )
                 techniques[tid] = {
                     "id": tid,
                     "name": text(obj.get("name"), 120, required=True, field="name"),
@@ -110,8 +116,12 @@ def parse(bundle: Any) -> tuple[dict[str, Any], int]:
                 stix_to_group[str(obj.get("id"))] = gid
             elif kind == "relationship" and obj.get("relationship_type") == "uses" and _active(obj):
                 src, dst = obj.get("source_ref"), obj.get("target_ref")
-                if isinstance(src, str) and isinstance(dst, str) and src.startswith("intrusion-set--") \
-                        and dst.startswith("attack-pattern--"):
+                if (
+                    isinstance(src, str)
+                    and isinstance(dst, str)
+                    and src.startswith("intrusion-set--")
+                    and dst.startswith("attack-pattern--")
+                ):
                     uses.append((src, dst))
         except RecordError:
             rejected += 1
