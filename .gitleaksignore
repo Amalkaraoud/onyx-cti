@@ -1,0 +1,3 @@
+# False positive: the Makefile passes $${ELASTICSEARCH_PASSWORD} from the environment; no credential is stored.
+8a6721dffa79ec766c9879cf7d18fa766132c9b3:Makefile:curl-auth-user:91
+Makefile:curl-auth-user:91

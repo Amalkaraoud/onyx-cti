@@ -1,29 +1,145 @@
 name: ci
+
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  engines:
+  python:
+    name: Python ${{ matrix.python-version }} (engines, API, pipeline)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
-      - run: pip install pytest pydantic pyyaml beautifulsoup4
-      - name: Unit tests (each module is loaded by path, no running services required)
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: "**/pyproject.toml"
+      - name: Install the packages (no NLP models, no crawler browsers)
         run: >
-          python -m pytest
-          onyx-core/tests/unit/test_engines_smoke.py
-          onyx-core/tests/unit/test_security_policy.py
-          onyx-core/tests/unit/test_ratelimit_audit.py
-          onyx-core/tests/unit/test_graph_queries.py
-          onyx-core/tests/unit/test_graph_sync.py
-          onyx-core/tests/unit/test_user_store.py
-          onyx-core/tests/unit/test_stix_custom_props.py
-          onyx-api/tests
-          onyx-analyzers/tests
-          onyx-connectors/tests
-          onyx-crawlers/tests
-          -q
-      - name: Demo builds
+          python -m pip install
+          -e "./onyx-core[dev]" -e ./onyx-api -e ./onyx-analyzers
+          -e ./onyx-connectors -e ./onyx-crawlers -e ./onyx-pipeline
+      - name: Lint and format (scoring engines and pipeline)
+        run: |
+          ruff check onyx-core/onyx_core/intel onyx-core/tests/unit/test_intel_*.py onyx-pipeline
+          ruff format --check onyx-core/onyx_core/intel onyx-core/tests/unit/test_intel_*.py onyx-pipeline
+      - name: Type check (strict)
+        run: |
+          mypy --strict onyx-core/onyx_core/intel
+          (cd onyx-pipeline && mypy onyx_pipeline)
+      - name: Tests with line and branch coverage
+        run: >
+          python -m pytest -q
+          onyx-core/tests onyx-api/tests onyx-analyzers/tests onyx-connectors/tests
+          onyx-crawlers/tests onyx-pipeline/tests
+          --cov=onyx_core --cov=onyx_api --cov=onyx_analyzers --cov=onyx_connectors
+          --cov=onyx_crawlers --cov=onyx_pipeline --cov-branch
+          --cov-report=term:skip-covered --cov-report=xml
+          --junitxml=pytest-report.xml
+      - name: Coverage gate on the critical engines (95%)
+        run: >
+          coverage report --fail-under=95
+          --include="*/onyx_core/intel/*,*/onyx_core/services/decay_engine.py,*/onyx_core/services/confidence_composite.py,*/onyx_pipeline/*"
+      - name: Signal Lab demo builds
         run: python demo/build_demo.py
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: python-reports-${{ matrix.python-version }}
+          path: |
+            coverage.xml
+            pytest-report.xml
+          retention-days: 14
+
+  web:
+    name: Web edition (unit, build, browser tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: onyx-web
+    env:
+      NEXT_PUBLIC_BASE_PATH: /CTI-Platform-
+      ONYX_REQUIRE_DATA: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: onyx-web/package-lock.json
+      - name: Restore the last good copies of the open feeds
+        uses: actions/cache@v6
+        with:
+          path: .cache/onyx-pipeline
+          key: onyx-sources-${{ github.run_id }}
+          restore-keys: onyx-sources-
+      - name: Build the dataset from the open sources
+        working-directory: .
+        run: |
+          python -m pip install -e ./onyx-core -e ./onyx-pipeline
+          python -m onyx_pipeline build --out onyx-web/public/data --cache .cache/onyx-pipeline --strict --allow-stale
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - name: Unit and component tests with coverage
+        run: npm run test:coverage
+      - name: Static build
+        run: npm run build
+      - name: Install Chromium for the browser tests
+        run: npx playwright install --with-deps chromium
+      - name: Browser tests (desktop and mobile, WCAG 2.2 AA checks)
+        run: npx playwright test
+        env:
+          CI: "1"
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            onyx-web/playwright-report
+            onyx-web/test-results
+          retention-days: 14
+
+  compose:
+    name: Docker Compose file is valid
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Generate throwaway secrets and validate the file
+        run: |
+          python3 scripts/gen_env.py > /dev/null
+          docker compose config -q
+          rm -f .env
+
+  secrets:
+    name: Secret scan (full history)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Gitleaks
+        run: >
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.30.0
+          git /repo --redact --no-banner --exit-code 1
