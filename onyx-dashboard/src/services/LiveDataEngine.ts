@@ -295,10 +295,10 @@ const fetchThreatfox = async () => {
 
 // Fallbacks garantis — données documentées récentes
 const FALLBACK_IOCS: LiveIOC[] = [
-  { id: 'fb-001', type: 'ip', value: '185.220.101.47', threat_type: 'Botnet C2 — Emotet', country: 'Allemagne', country_code: 'DE', severity: 'critique', source: 'Cache ONYX CTI', date_added: new Date().toISOString(), tags: ['emotet', 'botnet', 'c2'], malware_family: 'Emotet', latitude: 52.52, longitude: 13.40 },
+  { id: 'fb-001', type: 'ip', value: '203.0.113.47', threat_type: 'Botnet C2 — Emotet', country: 'Allemagne', country_code: 'DE', severity: 'critique', source: 'Cache ONYX CTI', date_added: new Date().toISOString(), tags: ['emotet', 'botnet', 'c2'], malware_family: 'Emotet', latitude: 52.52, longitude: 13.40 },
   { id: 'fb-002', type: 'url', value: 'http://update-service.ru/payload.exe', threat_type: 'Malware distribution', country: 'Russie', country_code: 'RU', severity: 'critique', source: 'Cache ONYX CTI', date_added: new Date().toISOString(), tags: ['malware', 'dropper'], latitude: 55.75, longitude: 37.62 },
   { id: 'fb-003', type: 'domain', value: 'avsvmcloud.com', threat_type: 'Backdoor C2 — SUNBURST', country: 'États-Unis', country_code: 'US', severity: 'critique', source: 'Cache ONYX CTI — APT29', date_added: new Date().toISOString(), tags: ['apt29', 'sunburst', 'c2'], malware_family: 'SUNBURST', actor: 'APT29', latitude: 38.89, longitude: -77.04 },
-  { id: 'fb-004', type: 'ip', value: '194.165.16.98', threat_type: 'Phishing infrastructure', country: 'Iran', country_code: 'IR', severity: 'eleve', source: 'Cache ONYX CTI', date_added: new Date().toISOString(), tags: ['phishing', 'apt35'], actor: 'Charming Kitten', latitude: 35.69, longitude: 51.42 },
+  { id: 'fb-004', type: 'ip', value: '198.51.100.98', threat_type: 'Phishing infrastructure', country: 'Iran', country_code: 'IR', severity: 'eleve', source: 'Cache ONYX CTI', date_added: new Date().toISOString(), tags: ['phishing', 'apt35'], actor: 'Charming Kitten', latitude: 35.69, longitude: 51.42 },
   { id: 'fb-005', type: 'hash', value: '019085a76ba7126fff22770d71bd901c325fc68ac55aa743327984e89f4b0134', threat_type: 'Backdoor — SUNBURST', country: 'Russie', country_code: 'RU', severity: 'critique', source: 'Cache ONYX CTI — CISA', date_added: new Date().toISOString(), tags: ['sunburst', 'apt29', 'solarwinds'], actor: 'APT29', latitude: 55.75, longitude: 37.62 }
 ];
 

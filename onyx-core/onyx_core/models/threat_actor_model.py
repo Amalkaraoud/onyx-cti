@@ -126,7 +126,7 @@ class ReferenceIOC(BaseModel):
     valeur: StrictStr = Field(
         ...,
         min_length=1,
-        description="Valeur brute de l'IOC (ex: 185.220.101.45)",
+        description="Valeur brute de l'IOC (ex: 203.0.113.45)",
     )
     confiance: StrictInt = Field(
         ...,

@@ -39,8 +39,8 @@ La menace utilise des vecteurs d'infection sophistiqués basés sur des document
 La méthodologie d'analyse ONYX repose sur le recoupement de flux **OSINT**, **Dark-Web Scrapers** et le **Deep Packet Inspection**.
 
 ### ⬡ Liste des Indicateurs (Top 5)
-1.  **IP C2 (Command & Control) :** \`185.220.101.45\` (Confidence: 99%)
-2.  **Domain (Staging) :** \`onion-router-c2.tk\` (Confidence: 98%)
+1.  **IP C2 (Command & Control) :** \`203.0.113.45\` (Confidence: 99%)
+2.  **Domain (Staging) :** \`onion-router-c2.example\` (Confidence: 98%)
 3.  **Filestem Cache Hash (SHA256) :** \`e3b0c442...855\` (Confidence: 100%)
 4.  **Registry Key :** \`HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\OnyxLoader\`
 5.  **Malware Pattern :** \`Cobalt Strike / Beacon variant\`
@@ -48,7 +48,7 @@ La méthodologie d'analyse ONYX repose sur le recoupement de flux **OSINT**, **D
 ---
 
 ## 4. RELATIONS & CORRÉLATIONS (THREAT GRAPH ANALYSIS)
-L'analyse du graphe relationnel met en évidence un lien direct entre le serveur de staging situé à Londres (\`91.108.56.181\`) et l'infrastructure de phishing utilisée pour compromettre le secteur énergétique. 
+L'analyse du graphe relationnel met en évidence un lien direct entre le serveur de staging situé à Londres (\`198.51.100.181\`) et l'infrastructure de phishing utilisée pour compromettre le secteur énergétique. 
 
 **Chaîne de Corrélation :**
 \`Phishing PDF\` → \`PowerShell Dropper\` → \`C2 Communication\` → \`Data Staging\`
@@ -72,7 +72,7 @@ Cartographie basée sur le framework **MITRE ATT&CK v14** :
 
 ## 7. RECOMMANDATIONS & REMÉDIATION (ACTIONABLE INTEL)
 ### ⚡ Actions Immédiates
-1.  **Blacklistage IP :** Isoler \`185.220.101.45\` et \`91.108.56.181\` sur tous les firewalls périmétriques.
+1.  **Blacklistage IP :** Isoler \`203.0.113.45\` et \`198.51.100.181\` sur tous les firewalls périmétriques.
 2.  **Rotation des Secrets :** Réinitialiser les mots de passe des comptes administrateurs AD ayant accédé au VPN les dernières 48h.
 3.  **Détection Sigma :** Déployer la règle ci-dessous :
 

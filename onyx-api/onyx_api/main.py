@@ -162,10 +162,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     # Always add community-curated fallback if feeds unreachable
     if len(armed) < 10:
         armed = [
-            {"type": "ipv4", "value": "185.220.101.45", "source": "ONYX Static Seed", "confidence": 98, "severity": "high", "tags": ["c2"]},
-            {"type": "ipv4", "value": "91.108.56.181",  "source": "ONYX Static Seed", "confidence": 97, "severity": "high", "tags": ["c2"]},
-            {"type": "ipv4", "value": "194.165.16.78",  "source": "ONYX Static Seed", "confidence": 99, "severity": "critical", "tags": ["feodo"]},
-            {"type": "domain", "value": "onion-router-c2.tk", "source": "ONYX Static Seed", "confidence": 88, "severity": "high", "tags": ["c2"]},
+            {"type": "ipv4", "value": "203.0.113.45", "source": "ONYX Static Seed", "confidence": 98, "severity": "high", "tags": ["c2"]},
+            {"type": "ipv4", "value": "198.51.100.181",  "source": "ONYX Static Seed", "confidence": 97, "severity": "high", "tags": ["c2"]},
+            {"type": "ipv4", "value": "198.51.100.78",  "source": "ONYX Static Seed", "confidence": 99, "severity": "critical", "tags": ["feodo"]},
+            {"type": "domain", "value": "onion-router-c2.example", "source": "ONYX Static Seed", "confidence": 88, "severity": "high", "tags": ["c2"]},
         ]
 
     app.state.armed_iocs = armed

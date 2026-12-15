@@ -34,17 +34,18 @@ ASSETS_DIR = DB_PATH.parent
 
 
 
-# Exact IP → Location map for known threat IPs
+# Illustrative locations for the seed indicators. The keys are documentation
+# addresses (RFC 5737); the locations are made up and only drive the demo map.
 _KNOWN_IP_MAP: dict[str, dict[str, Any]] = {
-    "185.220.101.45":  {"latitude": 50.85, "longitude": 4.35,   "country": "Belgium",        "city": "Brussels"},
-    "185.220.101.47":  {"latitude": 52.37, "longitude": 4.90,   "country": "Netherlands",    "city": "Amsterdam"},
-    "91.108.56.181":   {"latitude": 51.50, "longitude": -0.12,  "country": "United Kingdom", "city": "London"},
-    "194.165.16.78":   {"latitude": 55.75, "longitude": 37.62,  "country": "Russia",         "city": "Moscow"},
-    "45.142.212.100":  {"latitude": 55.75, "longitude": 37.62,  "country": "Russia",         "city": "Moscow"},
-    "77.83.36.18":     {"latitude": 48.14, "longitude": 11.58,  "country": "Germany",        "city": "Munich"},
-    "5.188.86.172":    {"latitude": 59.93, "longitude": 30.32,  "country": "Russia",         "city": "St Petersburg"},
-    "91.219.236.137":  {"latitude": 50.08, "longitude": 14.44,  "country": "Czech Republic", "city": "Prague"},
-    "195.123.246.138": {"latitude": 56.95, "longitude": 24.11,  "country": "Latvia",         "city": "Riga"},
+    "203.0.113.45":  {"latitude": 50.85, "longitude": 4.35,   "country": "Belgium",        "city": "Brussels"},
+    "203.0.113.47":  {"latitude": 52.37, "longitude": 4.90,   "country": "Netherlands",    "city": "Amsterdam"},
+    "198.51.100.181":   {"latitude": 51.50, "longitude": -0.12,  "country": "United Kingdom", "city": "London"},
+    "198.51.100.78":   {"latitude": 55.75, "longitude": 37.62,  "country": "Russia",         "city": "Moscow"},
+    "203.0.113.100":  {"latitude": 55.75, "longitude": 37.62,  "country": "Russia",         "city": "Moscow"},
+    "198.51.100.18":     {"latitude": 48.14, "longitude": 11.58,  "country": "Germany",        "city": "Munich"},
+    "203.0.113.172":    {"latitude": 59.93, "longitude": 30.32,  "country": "Russia",         "city": "St Petersburg"},
+    "198.51.100.137":  {"latitude": 50.08, "longitude": 14.44,  "country": "Czech Republic", "city": "Prague"},
+    "203.0.113.138": {"latitude": 56.95, "longitude": 24.11,  "country": "Latvia",         "city": "Riga"},
     "8.8.8.8":         {"latitude": 37.41, "longitude": -122.08,"country": "United States",  "city": "Mountain View"},
 }
 

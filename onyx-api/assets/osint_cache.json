@@ -1,21 +1,21 @@
 {
   "iocs": [
-    {"type": "ipv4", "value": "185.220.101.45", "source": "MISP Warninglist", "confidence": 98, "severity": "critical", "tags": ["tor-exit", "c2"], "description": "Known Tor exit node associated with APT29 C2 infrastructure"},
-    {"type": "ipv4", "value": "91.108.56.181", "source": "abuse.ch Feodo Tracker", "confidence": 97, "severity": "critical", "tags": ["feodo", "c2", "qbot"], "description": "QBot C2 server — Feodo Tracker"},
-    {"type": "ipv4", "value": "194.165.16.78", "source": "abuse.ch Feodo Tracker", "confidence": 99, "severity": "critical", "tags": ["feodo", "c2", "emotet"], "description": "Emotet epoch 4 C2 node"},
-    {"type": "ipv4", "value": "45.142.212.100", "source": "MISP Warninglist", "confidence": 96, "severity": "high", "tags": ["bruteforce", "rdp"], "description": "Persistent RDP brute-force source"},
-    {"type": "ipv4", "value": "77.83.36.18", "source": "OTX AlienVault", "confidence": 94, "severity": "high", "tags": ["apt", "fin7"], "description": "FIN7 GRIFFON C2 beacon endpoint"},
-    {"type": "ipv4", "value": "5.188.86.172", "source": "MISP Warninglist", "confidence": 95, "severity": "high", "tags": ["scanner", "cobalt-strike"], "description": "Cobalt Strike Team Server"},
-    {"type": "ipv4", "value": "91.219.236.137", "source": "abuse.ch URLhaus", "confidence": 93, "severity": "high", "tags": ["malware-distribution"], "description": "Active malware distribution host"},
-    {"type": "ipv4", "value": "195.123.246.138", "source": "Spamhaus DROP", "confidence": 99, "severity": "critical", "tags": ["drop", "hijacked"], "description": "Spamhaus DROP-listed — hijacked netblock"},
-    {"type": "ipv4", "value": "185.220.101.47", "source": "MISP Warninglist", "confidence": 96, "severity": "high", "tags": ["tor-exit"], "description": "Tor exit relay — abuse reports"},
-    {"type": "domain", "value": "onion-router-c2.tk", "source": "MalTrail", "confidence": 88, "severity": "high", "tags": ["c2", "dga"], "description": "Suspected DGA domain — C2 channel"},
-    {"type": "domain", "value": "update-microsoft-cdn.ru", "source": "SpiderFoot OSINT", "confidence": 92, "severity": "critical", "tags": ["typosquatting", "phishing"], "description": "Typosquatting Microsoft update domain"},
-    {"type": "domain", "value": "evil-beacon-2026.xyz", "source": "URLhaus", "confidence": 87, "severity": "high", "tags": ["beacon", "c2"], "description": "Cobalt Strike beacon callback domain"},
+    {"type": "ipv4", "value": "203.0.113.45", "source": "MISP Warninglist", "confidence": 98, "severity": "critical", "tags": ["tor-exit", "c2"], "description": "Synthetic example (documentation address, not a real indicator): Known Tor exit node associated with APT29 C2 infrastructure"},
+    {"type": "ipv4", "value": "198.51.100.181", "source": "abuse.ch Feodo Tracker", "confidence": 97, "severity": "critical", "tags": ["feodo", "c2", "qbot"], "description": "Synthetic example (documentation address, not a real indicator): QBot C2 server — Feodo Tracker"},
+    {"type": "ipv4", "value": "198.51.100.78", "source": "abuse.ch Feodo Tracker", "confidence": 99, "severity": "critical", "tags": ["feodo", "c2", "emotet"], "description": "Synthetic example (documentation address, not a real indicator): Emotet epoch 4 C2 node"},
+    {"type": "ipv4", "value": "203.0.113.100", "source": "MISP Warninglist", "confidence": 96, "severity": "high", "tags": ["bruteforce", "rdp"], "description": "Synthetic example (documentation address, not a real indicator): Persistent RDP brute-force source"},
+    {"type": "ipv4", "value": "198.51.100.18", "source": "OTX AlienVault", "confidence": 94, "severity": "high", "tags": ["apt", "fin7"], "description": "Synthetic example (documentation address, not a real indicator): FIN7 GRIFFON C2 beacon endpoint"},
+    {"type": "ipv4", "value": "203.0.113.172", "source": "MISP Warninglist", "confidence": 95, "severity": "high", "tags": ["scanner", "cobalt-strike"], "description": "Synthetic example (documentation address, not a real indicator): Cobalt Strike Team Server"},
+    {"type": "ipv4", "value": "198.51.100.137", "source": "abuse.ch URLhaus", "confidence": 93, "severity": "high", "tags": ["malware-distribution"], "description": "Synthetic example (documentation address, not a real indicator): Active malware distribution host"},
+    {"type": "ipv4", "value": "203.0.113.138", "source": "Spamhaus DROP", "confidence": 99, "severity": "critical", "tags": ["drop", "hijacked"], "description": "Synthetic example (documentation address, not a real indicator): Spamhaus DROP-listed — hijacked netblock"},
+    {"type": "ipv4", "value": "203.0.113.47", "source": "MISP Warninglist", "confidence": 96, "severity": "high", "tags": ["tor-exit"], "description": "Synthetic example (documentation address, not a real indicator): Tor exit relay — abuse reports"},
+    {"type": "domain", "value": "onion-router-c2.example", "source": "MalTrail", "confidence": 88, "severity": "high", "tags": ["c2", "dga"], "description": "Synthetic example (documentation address, not a real indicator): Suspected DGA domain — C2 channel", "simulated_tld": ".tk"},
+    {"type": "domain", "value": "update-microsoft-cdn.example", "source": "SpiderFoot OSINT", "confidence": 92, "severity": "critical", "tags": ["typosquatting", "phishing"], "description": "Synthetic example (documentation address, not a real indicator): Typosquatting Microsoft update domain", "simulated_tld": ".ru"},
+    {"type": "domain", "value": "evil-beacon-2026.example", "source": "URLhaus", "confidence": 87, "severity": "high", "tags": ["beacon", "c2"], "description": "Synthetic example (documentation address, not a real indicator): Cobalt Strike beacon callback domain", "simulated_tld": ".xyz"},
     {"type": "cve", "value": "CVE-2024-21887", "source": "CISA KEV", "confidence": 100, "severity": "critical", "tags": ["ivanti", "rce", "kev"], "description": "Ivanti Connect Secure Command Injection — actively exploited"},
     {"type": "cve", "value": "CVE-2023-44487", "source": "CISA KEV", "confidence": 100, "severity": "high", "tags": ["http2", "dos", "kev"], "description": "HTTP/2 Rapid Reset Attack (CVE-2023-44487)"},
-    {"type": "ipv4", "value": "103.21.124.5", "source": "AbuseIPDB", "confidence": 91, "severity": "high", "tags": ["ssh-bruteforce"], "description": "SSH brute-force — India-based scanner"},
-    {"type": "ipv4", "value": "175.45.176.3", "source": "FireEye iSIGHT", "confidence": 93, "severity": "critical", "tags": ["lazarus", "apt"], "description": "Lazarus Group infrastructure — DPRK"}
+    {"type": "ipv4", "value": "203.0.113.105", "source": "AbuseIPDB", "confidence": 91, "severity": "high", "tags": ["ssh-bruteforce"], "description": "Synthetic example (documentation address, not a real indicator): SSH brute-force — India-based scanner"},
+    {"type": "ipv4", "value": "198.51.100.3", "source": "FireEye iSIGHT", "confidence": 93, "severity": "critical", "tags": ["lazarus", "apt"], "description": "Synthetic example (documentation address, not a real indicator): Lazarus Group infrastructure — DPRK"}
   ],
   "threat_actors": [
     {

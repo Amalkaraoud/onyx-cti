@@ -326,10 +326,10 @@ _CRAWLER_ACTIONS = ["CONNECTING", "TOR_ROTATION", "SCRAPING", "PARSING", "EXTRAC
 _CRAWLER_TARGETS = [
     "lockbitapt6vx57t3eeqjofwgcglmut.onion",
     "ransomwr3v55w2t6r.onion",
-    "185.220.101.45",
-    "91.108.56.181",
-    "45.142.212.100",
-    "77.83.36.18",
+    "203.0.113.45",
+    "198.51.100.181",
+    "203.0.113.100",
+    "198.51.100.18",
     "xss_forum_42a.onion",
     "breachforums_mirror.onion",
     "alphv_blackcat_7v.onion",
@@ -717,13 +717,13 @@ def _generate_actor_graph(actor: dict) -> dict:
     if infra_count == 0:
         # Tolérance zéro pour le vide. On génère 8 nœuds d'infrastructure interconnectés.
         historique = [
-            ("ipv4", "185.220.101.45", "C2 Server"),
-            ("ipv4", "45.33.32.156", "Staging"),
+            ("ipv4", "203.0.113.45", "C2 Server"),
+            ("ipv4", "192.0.2.156", "Staging"),
             ("domain", "auth-update-microsoft.com", "Phishing Landing"),
-            ("ipv4", "193.180.12.10", "Proxy"),
-            ("ipv4", "194.32.78.112", "Exfil Node"),
+            ("ipv4", "192.0.2.110", "Proxy"),
+            ("ipv4", "192.0.2.112", "Exfil Node"),
             ("domain", f"c2-{actor['name'].lower().replace(' ', '')}-srv.com", "C2 Domain"),
-            ("ipv4", "88.214.26.15", "VPN Anchor"),
+            ("ipv4", "192.0.2.15", "VPN Anchor"),
             ("domain", "cdn-telemetry-relay.net", "Dead Drop"),
         ]
         
