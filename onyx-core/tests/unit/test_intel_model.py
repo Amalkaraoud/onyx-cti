@@ -42,10 +42,15 @@ def test_custom_half_life_overrides_the_family_default():
 @given(
     st.sampled_from(sorted(model.HALF_LIFE_HOURS)),
     st.floats(min_value=-1e6, max_value=1e7, allow_nan=False),
+    st.floats(min_value=0, max_value=1e6, allow_nan=False),
+    st.one_of(st.none(), st.floats(min_value=1, max_value=8760, allow_nan=False)),
 )
-def test_freshness_is_always_within_bounds(kind, hours):
-    value = model.freshness(kind, hours)
+def test_freshness_is_bounded_and_never_rises_with_time(kind, hours, more, half_life):
+    value = model.freshness(kind, hours, half_life)
     assert 0.0 <= value <= 1.0
+    assert model.freshness(kind, hours + more, half_life) <= value
+    if kind in model.PERSISTENT_TYPES:
+        assert value >= model.PERSISTENT_FLOOR
 
 
 def test_states_follow_elapsed_half_lives():
