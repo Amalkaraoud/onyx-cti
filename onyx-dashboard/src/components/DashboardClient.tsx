@@ -143,7 +143,7 @@ function LiveStatusBadge() {
         let statusStr = '';
         const currentStatus = s.status as string;
         if (currentStatus === 'connected') {
-           statusStr = `✅ ${s.recordCount} records  (${Math.floor(Math.random()*1500 + 200)}ms)`;
+           statusStr = `✅ ${s.recordCount} records`;
            connected++;
         } else if (currentStatus === 'degraded' || currentStatus === 'rate_limited') {
            statusStr = `⚠️  rate limited`;
@@ -652,7 +652,7 @@ function ThreatActorsPanel({ onNavigate }: { onNavigate: (tab: string) => void }
 
 function CrawlersPanel() {
   const [logs, setLogs] = useState<any[]>([]);
-  const [stats, setStats] = useState({ running: 4, harvested: 12543, failed: 1 });
+  const [stats, setStats] = useState({ running: 4, harvested: 0, failed: 0 });
 
   // UX Controls
   const [isPaused, setIsPaused] = useState(false);
@@ -709,7 +709,7 @@ function CrawlersPanel() {
           setLogs(prev => [...prev, data].slice(-150));
         }
         
-        if (data.status === 'SUCCESS') setStats(s => ({ ...s, harvested: s.harvested + Math.floor(Math.random() * 50) + 10 }));
+        if (data.status === 'SUCCESS') setStats(s => ({ ...s, harvested: s.harvested + (typeof data.count === 'number' ? data.count : 0) }));
         if (data.status === 'ERROR_TIMEOUT') setStats(s => ({ ...s, failed: s.failed + 1 }));
       } catch(err) {}
     });
@@ -955,6 +955,10 @@ function ReportsPanel({ onNavigate }: { onNavigate: (tab: string) => void }) {
       
       const newReport = {
         ...baseReport,
+        // These reports are scripted demonstration content, not intelligence.
+        title: `[Scénario fictif] ${baseReport.title}`,
+        source: 'Scénario de démonstration',
+        feed_source: 'Contenu fictif',
         id: `REP-${Math.random().toString(36).substr(2, 6).toUpperCase()}`,
         date: new Date().toISOString(),
       };

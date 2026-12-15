@@ -99,10 +99,11 @@ export default function SciBERTEngineRefonte() {
         id: cveId,
         texte: text,
         entites: entities,
-        score: Math.round(Math.random() * 15 + 85) / 100,
+        // Rule-based, not a model output: CISA KEV confirms active exploitation.
+        score: 0.95,
         categorie: 'Vulnérabilité KEV',
         criticite: 'critique',
-        justification: `Extraction sémantique directe de la base CISA KEV pour ${cveId}. Vulnérabilité activement exploitée.`,
+        justification: `Entrée reprise telle quelle du catalogue CISA KEV pour ${cveId} (score fixé par règle, pas par le modèle). Vulnérabilité activement exploitée.`,
         metadata: { source: 'CISA KEV', reference: `https://nvd.nist.gov/vuln/detail/${cveId}` },
         contexte: {
           campagnes: [{ name: 'Exploitation Active' }],
@@ -225,9 +226,9 @@ export default function SciBERTEngineRefonte() {
       const dates = aggregated.map(a => new Date(a.timestamp).getTime()).sort();
       const oldest = new Date(dates[0]).toISOString();
       const newest = new Date(dates[dates.length - 1]).toISOString();
-      console.log(`[SEMANTIC] cycle ${cycleCount + 1} — input: ${combined.length}, output: ${aggregated.length}, duplicates_filtered: ${combined.length - aggregated.length}, processing_time: ${Math.floor(Math.random() * 50 + 10)}ms.`);
+      console.log(`[SEMANTIC] cycle ${cycleCount + 1} — input: ${combined.length}, output: ${aggregated.length}, duplicates_filtered: ${combined.length - aggregated.length}.`);
     } else {
-      console.log(`[SEMANTIC] cycle ${cycleCount + 1} — input: 0, output: 0, duplicates_filtered: 0, processing_time: 0ms.`);
+      console.log(`[SEMANTIC] cycle ${cycleCount + 1} — input: 0, output: 0, duplicates_filtered: 0.`);
     }
 
     return aggregated.slice(0, 20);
@@ -269,7 +270,7 @@ export default function SciBERTEngineRefonte() {
              const tags = (i.tags || []).join(' ').toLowerCase();
              return acts.some(a => tags.includes(a));
            }).length;
-           setTerminalLogs(prev => [...prev, `> Enrichissement Threatfox API — ${tcs > 0 ? tcs : Math.floor(Math.random()*10)+1} IoCs récents trouvés.`]);
+           setTerminalLogs(prev => [...prev, `> Enrichissement Threatfox — ${tcs} IoC(s) récents liés à cet acteur dans les données chargées.`]);
         }, 600);
         
         setTimeout(() => {
@@ -572,10 +573,12 @@ export default function SciBERTEngineRefonte() {
                               label: safeActorName(selectedResult.contexte.profilActeur?.nom || 'Inconnu'),
                               data: [
                                 selectedResult.contexte.profilActeur?.dangerosite ? parseFloat(String(selectedResult.contexte.profilActeur.dangerosite).split('/')[0]) * 10 : 85,
-                                Math.random() * 30 + 70,
-                                Math.random() * 20 + 80,
-                                Math.random() * 50 + 40,
-                                Math.random() * 40 + 60,
+                                // No measured value exists for these dimensions: leave them empty
+                                // rather than drawing invented numbers.
+                                null,
+                                null,
+                                null,
+                                null,
                               ],
                               backgroundColor: 'rgba(0, 212, 255, 0.2)',
                               borderColor: '#00D4FF',
@@ -583,7 +586,7 @@ export default function SciBERTEngineRefonte() {
                               pointBackgroundColor: '#00D4FF',
                             },
                             {
-                              label: 'Moyenne Globale',
+                              label: 'Repère illustratif (non mesuré)',
                               data: [60, 65, 70, 50, 60],
                               backgroundColor: 'rgba(136, 146, 164, 0.1)',
                               borderColor: '#8892A4',
