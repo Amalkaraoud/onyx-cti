@@ -27,7 +27,7 @@ const SIMULATION_STEPS = [
     id: 3,
     title: 'Phase 3 : Malware',
     factsTitle: 'Fiche technique SUNBURST',
-    factsContent: 'hash SHA256 019085a76ba7126fff22770d71bd901c325fc68ac55aa743327984e89f4b0134\\ndomaine C2 avsvmcloud.com\\nIP 13.59.205.95\\ncomportement : dormance 14 jours, exfiltration DNS encodée base64, mimétisme de processus légitimes',
+    factsContent: 'hash SHA256 019085a76ba7126fff22770d71bd901c325fc68ac55aa743327984e89f4b0134\\ndomaine C2 avsvmcloud.com\\nIP 192.0.2.95 (adresse de documentation)\\ncomportement : dormance 14 jours, exfiltration DNS encodée base64, mimétisme de processus légitimes',
     metricLabel: 'Furtivité (Contournement Sandbox)',
     metricValue: 99,
     reasoning: 'La dormance de 14 jours est une technique de contournement des sandbox automatisés qui n\'analysent généralement pas au-delà de 72 heures. L\'encodage base64 dans les requêtes DNS exploite le fait que ce protocole est rarement filtré en sortie. Ces caractéristiques indiquent un développement sur plusieurs années avec un objectif de furtivité maximale.'
