@@ -22,8 +22,8 @@ cd onyx-web && npm ci && npm run typecheck && npm run lint && npm test
 
 ## Changing the scoring engine
 
-- Keep `onyx_core/intel/` and the two services it uses on the **standard library only**: the website runs them in Pyodide (`test_intel_browser_imports.py` enforces it).
-- Any change to a formula, constant or weight changes results: bump `ALGORITHM_VERSION` in `scoring.py`, update [docs/methodology.md](docs/methodology.md) and the website's Methodology page, and add a test that shows the new behaviour.
+- Keep `onyx_core/intel/` on the **standard library only** and away from `onyx_core.services`: the website runs it in Pyodide, and the public model must stay independent of the original engines (`test_intel_browser_imports.py` enforces both).
+- Any change to a formula, constant or weight changes results: bump `ALGORITHM_VERSION` in `scoring.py`, keep parameters in `intel/model.py`, update [docs/methodology.md](docs/methodology.md) and `onyx-web/lib/methodology.ts` (a Pyodide test compares them), and add a test that shows the new behaviour.
 - Keep coverage of the critical modules at 95% lines or more (CI enforces it).
 
 ## Commits and pull requests

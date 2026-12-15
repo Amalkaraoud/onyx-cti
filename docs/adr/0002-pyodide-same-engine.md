@@ -8,7 +8,7 @@ The Signal Lab lets visitors change the evidence and watch the score move. Preco
 
 ## Decision
 
-The engine files under `onyx-core/onyx_core/intel/` and the two original services they use are copied at build time into `public/engines/`, with a manifest of their SHA-256. A self-hosted Pyodide runtime (`pyodide` npm package, copied into `public/pyodide/`) runs them inside a Web Worker. The page talks to the worker with the JSON protocol of `bridge.handle` (`version`, `score`, `timeline`, `compare`). The engine code stays standard-library only so that it loads without extra wheels.
+The engine files under `onyx-core/onyx_core/intel/` are copied at build time into `public/engines/`, with a package marker written by the build script and a manifest of their SHA-256. Since algorithm 3.0.0 no file from `onyx_core/services/` is shipped ([ADR 0006](0006-independent-public-scoring-model.md)). A self-hosted Pyodide runtime (`pyodide` npm package, copied into `public/pyodide/`) runs them inside a Web Worker. The page talks to the worker with the JSON protocol of `bridge.handle` (`version`, `score`, `timeline`, `compare`). The engine code stays standard-library only so that it loads without extra wheels.
 
 ## Consequences
 

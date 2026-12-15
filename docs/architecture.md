@@ -29,11 +29,11 @@ flowchart TB
 
 | Layer | Code | Responsibility |
 |---|---|---|
-| Engines | `onyx-core/onyx_core/intel/` (`scoring.py`, `history.py`, `convergence.py`, `indicators.py`, `bridge.py`) built on `services/decay_engine.py` and `services/confidence_composite.py` | Pure, standard-library Python. Deterministic for a given input and evaluation time. |
+| Engines | `onyx-core/onyx_core/intel/` (`model.py`, `scoring.py`, `history.py`, `convergence.py`, `indicators.py`, `bridge.py`), the public scoring model 3.0.0, independent of the original engines in `services/` ([ADR 0006](adr/0006-independent-public-scoring-model.md)) | Pure, standard-library Python. Deterministic for a given input and evaluation time. |
 | Pipeline | `onyx-pipeline/onyx_pipeline/` | Reads authorised sources, validates every field, records provenance, runs the engines, writes the dataset. Standard library only. |
 | Dataset | `onyx-web/public/data/` (built, never committed) | `manifest.json`, `attack.json`, `convergence.json`, `cves.json`, `indicators.json`, `scenarios.json` |
 | Web | `onyx-web/app`, `components`, `lib` | Next.js 15 static export, TypeScript strict, Zod validation of every JSON file before use |
-| Engine in the browser | `onyx-web/lib/engine*`, `scripts/prepare-assets.mjs` | Copies the engine `.py` files and a self-hosted Pyodide into `public/`, then runs them in a Web Worker through `bridge.handle(json)` |
+| Engine in the browser | `onyx-web/lib/engine*`, `scripts/prepare-assets.mjs` | Copies the `intel` engine files and a self-hosted Pyodide into `public/`, then runs them in a Web Worker through `bridge.handle(json)` |
 
 ### One engine, two runtimes
 

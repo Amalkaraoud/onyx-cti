@@ -15,7 +15,7 @@ Severity scale:
 |---|---|---|
 | Public HTTPS demo | None | Static site and deploy workflow ready; **not deployed yet** (Pages must be enabled by the owner) |
 | Python test files | 20 | 33 |
-| Python tests run in CI | 116 (subset listed in the old workflow; CI green on 2026-12-06) | 355, all six packages except `onyx-nlp`, on Python 3.12 and 3.13 |
+| Python tests run in CI | 116 (subset listed in the old workflow; CI green on 2026-12-06) | 378, all six packages except `onyx-nlp`, on Python 3.12 and 3.13 |
 | Coverage measured | No | Yes: engines 98.7% lines and 96.1% branches, pipeline 98.6% and 94.8%, gate at 95% lines; whole Python code 34.3% |
 | Property-based tests run in CI | 0 (Hypothesis tests existed but were not in the CI list) | 17 properties across engines, parsing and validation |
 | Static typing | None enforced | mypy `--strict` on engines and pipeline; TypeScript strict on the web edition |

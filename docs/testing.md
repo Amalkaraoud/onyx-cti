@@ -62,13 +62,13 @@ The deploy workflow runs the pipeline tests and the web unit tests again before 
 
 | Check | Result |
 |---|---|
-| pytest, six packages | **355 passed**, 0 failed |
-| Critical engines (`intel/`, decay, confidence) | **98.7% lines, 96.1% branches** |
+| pytest, six packages | **378 passed**, 0 failed |
+| Critical engines (`intel/`, decay, confidence) | **98.5% lines, 95.8% branches** |
 | Pipeline | **98.6% lines, 94.8% branches** (61 tests) |
-| All measured Python code | 34.3% lines, 30.8% branches. `onyx-api` is at 7.8% lines: most routes need running databases and have no unit tests. |
+| All measured Python code | 35.0% lines, 32.0% branches. `onyx-api` is at 7.8% lines: most routes need running databases and have no unit tests. |
 | Ruff, Ruff format, mypy strict (engines and pipeline) | Clean |
 | TypeScript strict, ESLint (web) | Clean |
-| Vitest | 55 passed; statements 87.8%, branches 76.9%, lines 89.5% |
+| Vitest | 56 passed; statements 87.9%, branches 76.9%, lines 89.6% |
 | Playwright (Chromium desktop and mobile, axe-core WCAG 2.0/2.1/2.2 A and AA tags) | 30 passed, 8 skipped (the screenshot jobs, run on demand) |
 | `next build` | OK, static export with `.nojekyll` |
 | `docker compose config -q` | OK |
@@ -81,6 +81,7 @@ The deploy workflow runs the pipeline tests and the web unit tests again before 
 |---|---|
 | `onyx-core/tests/unit/test_decay_engine.py` (9) | Decay stays in [0, 1] for every indicator family, decreases with time, the hash floor holds, every value maps to a state |
 | `onyx-core/tests/unit/test_confidence_composite.py` (3) | Composite in [0, 1]; a better source scores higher; a fresher indicator scores higher with the same source |
+| `onyx-core/tests/unit/test_intel_model.py` (1) | Freshness of the public model stays in [0, 1], never rises with time and respects the hash floor, for any type and half-life |
 | `onyx-core/tests/unit/test_intel_scoring.py` (1) | For any number of sources, copies, ages and indicator types: the score stays inside its band and inside [0, 1], copies never add independent lineages, and more elapsed time never raises the score |
 | `onyx-core/tests/unit/test_intel_indicators.py` (2) | IPv4 normalisation is idempotent; domains are case-insensitive |
 | `onyx-pipeline/tests/test_validate.py` (2) | Text fields are bounded and cleaned; UTC dates round-trip |
