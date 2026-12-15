@@ -7,7 +7,7 @@ echo =======================================================
 echo.
 
 echo [+] ARMING BACKEND (Uvicorn / FastAPI / ZERO LATENCY)
-start "ONYX BACKEND" cmd /k "cd /d "%~dp0onyx-api" && set STANDALONE_MODE=true && py -m uvicorn onyx_api.main:app --host 0.0.0.0 --port 8000"
+start "ONYX BACKEND" cmd /k "cd /d "%~dp0onyx-api" && set STANDALONE_MODE=true && py -m uvicorn onyx_api.main:app --host 127.0.0.1 --port 8000"
 
 echo [+] ARMING FRONTEND (Next.js / 3D Engine)
 start "ONYX FRONTEND" cmd /k "cd /d "%~dp0onyx-dashboard" && npm run dev"

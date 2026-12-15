@@ -135,7 +135,7 @@ services:
     container_name: onyx_api
     restart: unless-stopped
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"   # local only; expose through the TLS edge (--profile tls)
     environment:
       - ONYX_DEBUG=${ONYX_DEBUG:-false}
       - STANDALONE_MODE=${STANDALONE_MODE:-true}
@@ -270,7 +270,7 @@ services:
     container_name: onyx_dashboard
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"   # local only; expose through the TLS edge (--profile tls)
     environment:
       - NEXT_PUBLIC_API_URL=http://localhost:8000
       - NEXT_PUBLIC_WS_URL=ws://localhost:8000/ws
