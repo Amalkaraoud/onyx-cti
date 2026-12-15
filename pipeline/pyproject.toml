@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "onyx-pipeline"
+version = "1.0.0"
+description = "ONYX CTI Community: dataset builder for open threat data, with provenance"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+authors = [{ name = "Amal Karaoud" }]
+# Standard library only. It also needs onyx_engine from ../engine, which is not
+# declared here on purpose: the name is not published on PyPI, and declaring it
+# would let pip fetch an unrelated package of that name (dependency confusion).
+# Install both from the repository: pip install -e ./engine -e ./pipeline
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-cov>=5.0", "ruff>=0.6", "mypy>=1.11"]
+
+[project.scripts]
+onyx-pipeline = "onyx_pipeline.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["onyx_pipeline"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+omit = ["onyx_pipeline/__main__.py"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "E501"]
+
+[tool.mypy]
+strict = true

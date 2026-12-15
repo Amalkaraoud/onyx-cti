@@ -1,0 +1,22 @@
+{"type": "bundle", "id": "bundle--00000000-0000-4000-8000-000000000000", "objects": [
+ {"type": "marking-definition", "id": "marking-definition--1", "definition_type": "statement", "definition": {"statement": "Copyright 2015-2026, The MITRE Corporation."}},
+ {"type": "x-mitre-matrix", "id": "x-mitre-matrix--1", "modified": "2026-07-31T18:48:31.315Z", "tactic_refs": ["x-mitre-tactic--ia", "x-mitre-tactic--ex"]},
+ {"type": "x-mitre-tactic", "id": "x-mitre-tactic--ex", "name": "Execution", "x_mitre_shortname": "execution", "external_references": [{"source_name": "mitre-attack", "external_id": "TA0002"}]},
+ {"type": "x-mitre-tactic", "id": "x-mitre-tactic--ia", "name": "Initial Access", "x_mitre_shortname": "initial-access", "external_references": [{"source_name": "mitre-attack", "external_id": "TA0001"}]},
+ {"type": "attack-pattern", "id": "attack-pattern--phish", "name": "Phishing", "kill_chain_phases": [{"kill_chain_name": "mitre-attack", "phase_name": "initial-access"}], "external_references": [{"source_name": "mitre-attack", "external_id": "T1566", "url": "https://attack.mitre.org/techniques/T1566"}]},
+ {"type": "attack-pattern", "id": "attack-pattern--spear", "name": "Spearphishing Attachment", "x_mitre_is_subtechnique": true, "kill_chain_phases": [{"kill_chain_name": "mitre-attack", "phase_name": "initial-access"}], "external_references": [{"source_name": "mitre-attack", "external_id": "T1566.001", "url": "https://attack.mitre.org/techniques/T1566/001"}]},
+ {"type": "attack-pattern", "id": "attack-pattern--ps", "name": "PowerShell", "kill_chain_phases": [{"kill_chain_name": "mitre-attack", "phase_name": "execution"}], "external_references": [{"source_name": "mitre-attack", "external_id": "T1059.001", "url": "javascript:alert(1)"}]},
+ {"type": "attack-pattern", "id": "attack-pattern--old", "name": "Old Technique", "x_mitre_deprecated": true, "external_references": [{"source_name": "mitre-attack", "external_id": "T1000"}]},
+ {"type": "attack-pattern", "id": "attack-pattern--bad", "name": "No id", "external_references": [{"source_name": "other", "external_id": "X"}]},
+ {"type": "intrusion-set", "id": "intrusion-set--a", "name": "Group A", "aliases": ["Group A", "Alias A1", "Alias A1"], "modified": "2026-01-02T03:04:05.000Z", "description": "Group A uses lures.(Citation: Report 2020) See [the report](https://example.org/r). <b>bold</b>", "external_references": [{"source_name": "mitre-attack", "external_id": "G0001", "url": "https://attack.mitre.org/groups/G0001"}]},
+ {"type": "intrusion-set", "id": "intrusion-set--b", "name": "Group B\u0007", "external_references": [{"source_name": "mitre-attack", "external_id": "G0002"}]},
+ {"type": "intrusion-set", "id": "intrusion-set--gone", "name": "Revoked", "revoked": true, "external_references": [{"source_name": "mitre-attack", "external_id": "G0003"}]},
+ {"type": "relationship", "id": "relationship--1", "relationship_type": "uses", "source_ref": "intrusion-set--a", "target_ref": "attack-pattern--phish"},
+ {"type": "relationship", "id": "relationship--2", "relationship_type": "uses", "source_ref": "intrusion-set--a", "target_ref": "attack-pattern--ps"},
+ {"type": "relationship", "id": "relationship--3", "relationship_type": "uses", "source_ref": "intrusion-set--a", "target_ref": "attack-pattern--ps"},
+ {"type": "relationship", "id": "relationship--4", "relationship_type": "uses", "source_ref": "intrusion-set--b", "target_ref": "attack-pattern--spear"},
+ {"type": "relationship", "id": "relationship--5", "relationship_type": "uses", "source_ref": "intrusion-set--b", "target_ref": "attack-pattern--phish", "revoked": true},
+ {"type": "relationship", "id": "relationship--6", "relationship_type": "uses", "source_ref": "intrusion-set--b", "target_ref": "attack-pattern--old"},
+ {"type": "relationship", "id": "relationship--7", "relationship_type": "mitigates", "source_ref": "course-of-action--x", "target_ref": "attack-pattern--phish"},
+ "not an object"
+]}
