@@ -1,14 +1,11 @@
-"""Explainable indicator scoring, version 2 (standard library only).
+"""Explainable indicator scoring, algorithm 3.0.0 (standard library only).
 
 This module turns a set of *observations* of one indicator into a score that an
-analyst can audit. It builds on the two original engines and does not replace
-their formulas:
+analyst can audit. Its parameters (half-lives, source grades, corroboration
+curve, weights) live in :mod:`onyx_core.intel.model`; it does not import the full
+platform's original engines.
 
-* freshness comes from :func:`onyx_core.services.decay_engine.calculate_decay`;
-* the weighted composite, source table and corroboration curve come from
-  :mod:`onyx_core.services.confidence_composite`.
-
-What version 2 adds is the evidence handling around them:
+How evidence is handled:
 
 1. **Observation time, not publication time.** Freshness is computed from the
    most recent time a source says it *observed* the indicator. A feed that merely
@@ -37,10 +34,9 @@ from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
-from onyx_core.services import confidence_composite as cc
-from onyx_core.services import decay_engine as de
+from onyx_core.intel import model
 
-ALGORITHM_VERSION = "2.0.0"
+ALGORITHM_VERSION = "3.0.0"
 
 SUPPORTING = "malicious"
 CONTRADICTING = ("benign", "false_positive", "retracted")
@@ -85,6 +81,7 @@ class Observation:
     upstream: str | None = None
     verdict: str = SUPPORTING
     reference: str | None = None
+    grade: str | None = None
 
     @staticmethod
     def build(**kwargs: Any) -> Observation:
@@ -103,6 +100,7 @@ class Observation:
             upstream=str(upstream).strip().lower()[:80] if upstream else None,
             verdict=verdict,
             reference=(str(kwargs["reference"])[:300] if kwargs.get("reference") else None),
+            grade=(model.source_grade(source, kwargs["grade"]) if kwargs.get("grade") else None),
         )
 
     @property
@@ -192,11 +190,11 @@ def score_indicator(
     observations: Iterable[Observation | dict[str, Any]],
     *,
     now: datetime | str | None = None,
-    decay_profile: dict[str, Any] | None = None,
+    half_life_hours: float | None = None,
     context_relevance: float | None = None,
     context_reason: str = "",
     analyst: AnalystDecision | None = None,
-    weights: cc.ConfidenceWeights | None = None,
+    weights: model.Weights | None = None,
 ) -> ScoreResult:
     """Score one indicator from its observations. Pure and deterministic."""
     when = _utc(now) or datetime.now(UTC)
@@ -207,8 +205,9 @@ def score_indicator(
     obs = [o for o in obs if (o.known_at is None or o.known_at <= when)]
     if not obs:
         raise ValueError("no observation is known at the evaluation time")
-    profile = dict(decay_profile or {})
-    w = weights or cc.ConfidenceWeights()
+    if indicator_type not in model.HALF_LIFE_HOURS:
+        raise ValueError(f"unsupported indicator type {indicator_type!r}")
+    w = weights or model.Weights()
     warnings: list[str] = []
     uncertainty: list[str] = []
 
@@ -246,30 +245,34 @@ def score_indicator(
         )
     hours = None if ref is None else max(0.0, (when - ref).total_seconds() / 3600.0)
     if supporting and hours is not None:
-        freshness = de.calculate_decay(indicator_type, hours, **profile)
+        freshness = model.freshness(indicator_type, hours, half_life_hours)
     else:
         freshness = 0.0
-    state = de.classify_decay_state(freshness).value if supporting else "contested"
+    state = model.freshness_state(freshness) if supporting else "contested"
 
     # ── Source reliability: the best original source among supporting lineages ──
+    def rel(lineage: str) -> float:
+        return model.reliability(lineage, _lineage_grade(obs, lineage))
+
     best_source, src = None, 0.0
     for lineage in supporting:
-        r = cc.get_source_reliability(lineage)
+        r = rel(lineage)
         if r > src:
             best_source, src = lineage, r
-    if supporting and best_source is not None and src <= cc.SOURCE_RELIABILITY["unknown"]:
-        uncertainty.append(
-            f"Source '{best_source}' is not in the reliability table; "
-            "the default reliability applies."
-        )
+    best_grade = (
+        model.source_grade(best_source, _lineage_grade(obs, best_source)) if best_source else None
+    )
+    unjudged = bool(supporting) and best_grade == model.DEFAULT_GRADE
+    if unjudged:
+        uncertainty.append(f"The reliability of source '{best_source}' cannot be judged (grade F).")
 
     n_ind = len(supporting)
-    corroboration = cc.corroboration_score(n_ind) if n_ind else 0.0
+    corroboration = model.corroboration(n_ind)
     if n_ind == 1:
         uncertainty.append("Only one independent source supports this indicator.")
 
     ctx = (
-        cc._CONTEXTUAL_RELEVANCE_PRIOR
+        model.CONTEXT_PRIOR
         if context_relevance is None
         else max(0.0, min(1.0, float(context_relevance)))
     )
@@ -279,18 +282,23 @@ def score_indicator(
         )
 
     ana = None if analyst is None else int(analyst.score) / 100.0
-    eff = cc.effective_weights(w, analyst_present=ana is not None)
+    eff = model.effective_weights(w, analyst_present=ana is not None)
 
     # ── Contradictions ──
-    total_rel = sum(cc.get_source_reliability(k) for k in supporting + contradicting) or 1.0
-    contra_rel = sum(cc.get_source_reliability(k) for k in contradicting)
+    total_rel = sum(rel(k) for k in supporting + contradicting) or 1.0
+    contra_rel = sum(rel(k) for k in contradicting)
     ratio = contra_rel / total_rel
     multiplier = 1.0 - CONTRADICTION_MAX_PENALTY * ratio
     if contradicting:
         uncertainty.append(f"{len(contradicting)} source(s) now dispute this indicator.")
 
     parts = [
-        ("source", src, f"Best original source: {best_source or 'none'} (reliability {src:.2f})."),
+        (
+            "source",
+            src,
+            f"Best original source: {best_source or 'none'}"
+            + (f" (grade {best_grade}, reliability {src:.2f})." if best_grade else "."),
+        ),
         (
             "corroboration",
             corroboration,
@@ -334,7 +342,7 @@ def score_indicator(
     half = 0.05
     half += 0.10 if n_ind <= 1 else 0.0
     half += {"observed": 0.0, "published": 0.08, "unknown": 0.15}[basis]
-    half += 0.05 if (supporting and src <= cc.SOURCE_RELIABILITY["unknown"]) else 0.0
+    half += 0.05 if unjudged else 0.0
     half += 0.15 * ratio
     half = min(0.35, half)
     if ana is not None:
@@ -344,7 +352,7 @@ def score_indicator(
     inputs = {
         "type": indicator_type,
         "now": _iso(when),
-        "profile": profile,
+        "half_life_hours": half_life_hours,
         "context": ctx,
         "analyst": None if analyst is None else analyst.score,
         "weights": asdict(w),
@@ -357,6 +365,7 @@ def score_indicator(
                     "first_seen": _iso(o.first_seen),
                     "last_seen": _iso(o.last_seen),
                     "published": _iso(o.published),
+                    "grade": o.grade,
                 }
                 for o in obs
             ],
@@ -395,6 +404,14 @@ def score_indicator(
         evaluated_at=_iso(when) or "",
         warnings=warnings,
     )
+
+
+def _lineage_grade(obs: Sequence[Observation], lineage: str | None) -> str | None:
+    """A grade stated by the lineage's own original source, if any."""
+    for o in obs:
+        if o.source == lineage and o.grade:
+            return o.grade
+    return None
 
 
 def naive_corroboration_count(observations: Iterable[Observation]) -> int:

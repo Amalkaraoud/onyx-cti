@@ -1,8 +1,9 @@
 """Synthetic, clearly labelled scenarios for the Signal Lab.
 
 They use IP addresses from the documentation ranges (RFC 5737), so no real
-host is ever named. Each scenario is computed with the same scoring engine
-that scores real data; only the inputs are invented.
+host is ever named, and fictional source names starting with ``demo-``, so no
+real organisation is quoted as having said anything. Each scenario is computed
+with the same scoring engine that scores real data; only the inputs are invented.
 """
 
 from __future__ import annotations
@@ -29,19 +30,19 @@ def same_start_divergent(base: datetime) -> dict[str, Any]:
         return {"source": source, "first_seen": _t(base, day), "last_seen": _t(base, day)}
 
     a = [
-        seen("abuse_ch_feodo", 0),
-        seen("spamhaus", 2),
-        seen("circl_misp", 5),
-        seen("emerging_threats", 9),
-        seen("spamhaus", 14),
-        seen("abuse_ch_feodo", 20),
-        seen("circl_misp", 25),
-        seen("abuse_ch_feodo", 28),
+        seen("demo-sandbox-lab", 0),
+        seen("demo-honeypot-net", 2),
+        seen("demo-sector-isac", 5),
+        seen("demo-community-list", 9),
+        seen("demo-honeypot-net", 14),
+        seen("demo-sandbox-lab", 20),
+        seen("demo-sector-isac", 25),
+        seen("demo-sandbox-lab", 28),
     ]
     b = [
-        seen("abuse_ch_feodo", 0),
+        seen("demo-sandbox-lab", 0),
         {
-            "source": "microsoft_mstic",
+            "source": "demo-vendor-review",
             "verdict": "false_positive",
             "published": _t(base, 12),
             "reference": "Synthetic vendor note: shared hosting address, reported in error.",
@@ -72,17 +73,27 @@ def same_start_divergent(base: datetime) -> dict[str, Any]:
 
 
 def copies_vs_independent(base: datetime) -> dict[str, Any]:
-    original = {"source": "blocklist_de", "first_seen": _t(base, 0), "last_seen": _t(base, 0), "published": _t(base, 0)}
+    original = {
+        "source": "demo-community-list",
+        "first_seen": _t(base, 0),
+        "last_seen": _t(base, 0),
+        "published": _t(base, 0),
+    }
     # Aggregators republish the original report later; their copy carries the
     # original sighting time, not a new one.
     copies = [
-        {"source": name, "upstream": "blocklist_de", "last_seen": _t(base, 0), "published": _t(base, 0.5 + i / 2)}
-        for i, name in enumerate(("firehol", "ipsum", "otx_alienvault", "unverified_community"))
+        {
+            "source": name,
+            "upstream": "demo-community-list",
+            "last_seen": _t(base, 0),
+            "published": _t(base, 0.5 + i / 2),
+        }
+        for i, name in enumerate(("demo-aggregator-1", "demo-aggregator-2", "demo-aggregator-3", "demo-aggregator-4"))
     ]
     independent = [
-        {"source": "blocklist_de", "first_seen": _t(base, 0), "last_seen": _t(base, 0)},
-        {"source": "spamhaus", "first_seen": _t(base, 0.5), "last_seen": _t(base, 0.5)},
-        {"source": "circl_misp", "first_seen": _t(base, 1), "last_seen": _t(base, 1)},
+        {"source": "demo-community-list", "first_seen": _t(base, 0), "last_seen": _t(base, 0)},
+        {"source": "demo-honeypot-net", "first_seen": _t(base, 0.5), "last_seen": _t(base, 0.5)},
+        {"source": "demo-sector-isac", "first_seen": _t(base, 1), "last_seen": _t(base, 1)},
     ]
     return {
         "id": "copies-vs-independent",
