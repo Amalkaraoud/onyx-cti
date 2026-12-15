@@ -8,6 +8,7 @@ What is real:
     so no third-party dependency is required);
   - actor technique sets come from actors.json (MITRE ATT&CK export shipped in the repo);
   - the indicator values come from onyx-api/assets/osint_cache.json (the platform's seed cache).
+    They are documentation addresses (RFC 5737) and .example domains, not real indicators.
 
 What is simulated (and labelled as such in the page):
   - "hours since last seen" for the seed indicators: the cache carries no observation
@@ -59,10 +60,10 @@ SOURCE_KEY = {
 
 # Illustrative hours-since-last-seen at t0 (SIMULATED; see module docstring).
 AGE_AT_T0_H = {
-    "185.220.101.45": 10, "91.108.56.181": 30, "194.165.16.78": 55, "45.142.212.100": 5,
-    "77.83.36.18": 80, "5.188.86.172": 20, "91.219.236.137": 40, "195.123.246.138": 120,
-    "185.220.101.47": 14, "onion-router-c2.tk": 24 * 2, "update-microsoft-cdn.ru": 24 * 9,
-    "evil-beacon-2026.xyz": 24 * 4, "103.21.124.5": 8, "175.45.176.3": 24 * 6,
+    "203.0.113.45": 10, "198.51.100.181": 30, "198.51.100.78": 55, "203.0.113.100": 5,
+    "198.51.100.18": 80, "203.0.113.172": 20, "198.51.100.137": 40, "203.0.113.138": 120,
+    "203.0.113.47": 14, "onion-router-c2.example": 24 * 2, "update-microsoft-cdn.example": 24 * 9,
+    "evil-beacon-2026.example": 24 * 4, "203.0.113.105": 8, "198.51.100.3": 24 * 6,
 }
 CVE_PUBLISHED = {  # real NVD publication dates
     "CVE-2024-21887": date(2024, 1, 10),
@@ -104,7 +105,8 @@ def build_iocs():
         if t == "ipv4":
             kw["host_type"] = host_type(ioc["tags"])
         elif t == "domain":
-            kw["tld"] = tld(v)
+            # Documentation domains (.example) keep the TLD the scenario simulates.
+            kw["tld"] = ioc.get("simulated_tld") or tld(v)
             kw["registrar_tier"] = 3
         elif t == "cve":
             kw["exploit_available"] = EXPLOITED[v]

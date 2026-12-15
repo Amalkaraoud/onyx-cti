@@ -841,7 +841,7 @@ function ReportsPanel({ onNavigate }: { onNavigate: (tab: string) => void }) {
       technical_breakdown: "Trafic de 450 Gbps généré par un réseau de machines compromises.",
       impact_analysis: "Indisponibilité potentielle des services bancaires en ligne.",
       mitigation: "Activer les protections de mitigation de charge. Filtrer géographiquement le trafic réseau entrant.",
-      intelligence_links: { iocs: ["45.33.22.11"], ttps: ["T1498"], actors: ["Anonymous Sudan"] }
+      intelligence_links: { iocs: ["192.0.2.11"], ttps: ["T1498"], actors: ["Anonymous Sudan"] }
     },
     {
       title: "Renseignement SOC: Infiltration APT29 (Cozy Bear)",
@@ -861,7 +861,7 @@ function ReportsPanel({ onNavigate }: { onNavigate: (tab: string) => void }) {
       technical_breakdown: "Création de tunnels via des relais proxy et extraction d'identifiants via l'infrastructure de gestion locale.",
       impact_analysis: "Préparation d'un sabotage potentiel des communications en cas de crise géopolitique majeure.",
       mitigation: "Restreindre l'exécution des terminaux de commande aux seuls administrateurs réseau identifiés.",
-      intelligence_links: { iocs: ["relais-proxy.exe", "185.10.10.10"], ttps: ["T1047", "T1090"], actors: ["Volt Typhoon"] }
+      intelligence_links: { iocs: ["relais-proxy.exe", "192.0.2.185"], ttps: ["T1047", "T1090"], actors: ["Volt Typhoon"] }
     },
     {
       title: "Renseignement SOC: Hameçonnage Ciblé Charming Kitten",
@@ -901,7 +901,7 @@ function ReportsPanel({ onNavigate }: { onNavigate: (tab: string) => void }) {
       technical_breakdown: "Injection de requêtes bases de données permettant l'exécution de code à distance via des interfaces d'administration compromises.",
       impact_analysis: "Exposition publique imminente de données de ressources humaines, données financières et dossiers médicaux.",
       mitigation: "Appliquer le correctif d'urgence du fournisseur. Supprimer tous les fichiers d'administration web non reconnus.",
-      intelligence_links: { iocs: ["interface_admin_cachee.aspx", "138.197.152.201"], ttps: ["T1190", "T1505.003"], actors: ["Cl0p"] }
+      intelligence_links: { iocs: ["interface_admin_cachee.aspx", "192.0.2.201"], ttps: ["T1190", "T1505.003"], actors: ["Cl0p"] }
     },
     {
       title: "Renseignement SOC: Double Extorsion ALPHV",

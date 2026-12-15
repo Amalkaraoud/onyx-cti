@@ -484,7 +484,7 @@ export default function ReportGenerator() {
       }
       if (iocs.length === 0) {
         iocs = [
-          { value: '185.220.101.47', type: 'ipv4', severity: 'critical', source: 'CISA Feed' },
+          { value: '203.0.113.47', type: 'ipv4', severity: 'critical', source: 'CISA Feed' },
           { value: 'update-sys.com', type: 'domain', severity: 'high', source: 'Mandiant' }
         ];
       }

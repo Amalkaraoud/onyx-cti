@@ -227,7 +227,7 @@ async def start_dynamic_reports_worker(app_state, sse_broadcast_callback, poll_i
                 logger.info("onyx.dynamic_reports.fallback", message="No organic OSINT found -> Injecting Sovereign OSINT fallback...")
                 fallback = extract_structured_intelligence(
                     "SOC Intelligence: APT29 / Cozy Bear Activity Detected",
-                    "Critical: Potential intrusion via spearphishing (T1566) downloading malicious macro (T1059.001) resulting in a Cobalt Strike beacon callback to 185.220.101.45 over 443 (T1071). Actor is also suspected to exploit CVE-2024-21887 on internet facing appliances. Immediate isolation required."
+                    "Critical: Potential intrusion via spearphishing (T1566) downloading malicious macro (T1059.001) resulting in a Cobalt Strike beacon callback to 203.0.113.45 over 443 (T1071). Actor is also suspected to exploit CVE-2024-21887 on internet facing appliances. Immediate isolation required."
                 )
                 fallback["feed_source"] = "ONYX Sovereign Intel"
                 new_reports.append(fallback)

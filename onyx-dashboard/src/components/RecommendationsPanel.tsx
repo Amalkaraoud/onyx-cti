@@ -21,7 +21,7 @@ export function RecommendationsPanel() {
       setRecommendations([
         {
           action: "Bloquer IP C2 (Lazarus)",
-          commande: "iptables -A INPUT -s 91.108.56.181 -j DROP",
+          commande: "iptables -A INPUT -s 198.51.100.181 -j DROP",
           priorite: "CRITIQUE",
           justification: "IP identifiée dans la campagne de spearphishing en cours."
         },

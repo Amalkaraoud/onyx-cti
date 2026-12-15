@@ -11,10 +11,10 @@ API_URL = "http://localhost:8000/api/v1/internal/nlp/inject"
 async def fire_nlp_event():
     print("[+] Armement Séquence NLP Live (Cible: SciBERTEnginePanel)")
     payload = {
-        "rawText": "Opération Phantom: APT29 suspecté. Exfiltration vers 185.199.108.153 validée. Hash du binaire: c54413009fe91a5ccdb8...",
+        "rawText": "Opération Phantom: APT29 suspecté. Exfiltration vers 203.0.113.153 validée. Hash du binaire: c54413009fe91a5ccdb8...",
         "entities": [
             {"label": "ACTOR", "text": "APT29", "conf": 0.99},
-            {"label": "IP", "text": "185.199.108.153", "conf": 0.95},
+            {"label": "IP", "text": "203.0.113.153", "conf": 0.95},
             {"label": "MITRE_TTP", "text": "T1048 Exfiltration", "conf": 0.88},
             {"label": "IOC_HASH", "text": "c54413...", "conf": 0.91}
         ]

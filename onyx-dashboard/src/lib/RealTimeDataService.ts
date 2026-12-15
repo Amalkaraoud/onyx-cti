@@ -380,10 +380,10 @@ function injectSeedData() {
 
   // (Seed conservé pour URLhaus, ThreatFox, CISA, GDELT)
   const seedUrlhaus: URLhausData[] = [
-    { id: 'seed-uh-1', urlhaus_reference: 'https://urlhaus.abuse.ch/url/1', url: 'http://185.220.101.47/bins/mirai.arm', url_status: 'online', host: '185.220.101.47', date_added: h(1), threat: 'Malware', reporter: 'zbetcheckin', tags: ['Mirai', 'botnet'], country_code: 'RU' },
+    { id: 'seed-uh-1', urlhaus_reference: 'https://urlhaus.abuse.ch/url/1', url: 'http://203.0.113.47/bins/mirai.arm', url_status: 'online', host: '203.0.113.47', date_added: h(1), threat: 'Malware', reporter: 'zbetcheckin', tags: ['Mirai', 'botnet'], country_code: 'RU' },
   ];
   const seedThreatfox: ThreatfoxData[] = [
-    { id: 'seed-tf-1', ioc: '185.220.101.47', threat_type: 'botnet_cc', threat_type_desc: 'Botnet C2 Server', ioc_type: 'ip:port', ioc_type_desc: 'IP:Port', malware: 'Mirai', malware_printable: 'Mirai', confidence_level: 90, first_seen: h(2), reporter: 'ONYX CTI', tags: ['Mirai', 'botnet'] },
+    { id: 'seed-tf-1', ioc: '203.0.113.47', threat_type: 'botnet_cc', threat_type_desc: 'Botnet C2 Server', ioc_type: 'ip:port', ioc_type_desc: 'IP:Port', malware: 'Mirai', malware_printable: 'Mirai', confidence_level: 90, first_seen: h(2), reporter: 'ONYX CTI', tags: ['Mirai', 'botnet'] },
   ];
   const seedCisa: CISAKEVData[] = [
     { cveID: 'CVE-2024-21762', vendorProject: 'Fortinet', product: 'FortiOS', vulnerabilityName: 'Fortinet FortiOS Out-of-Bound Write', dateAdded: h(24), shortDescription: 'Fortinet FortiOS contains an out-of-bound write vulnerability in SSLVPNd.', requiredAction: 'Apply mitigations.', dueDate: h(-72) },

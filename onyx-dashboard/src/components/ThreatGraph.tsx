@@ -465,7 +465,7 @@ function ThreatGraphContent() {
       const forcedShared = [
         { id: 'cve-2024-21762', value: 'CVE-2024-21762', type: 'vulnerability', label: 'CVE-2024-21762', shape: SHAPES.vulnerability, color: COLORS.vulnerability, linked: [actors[1].id, actors[2].id] },
         { id: 'malware-cobalt-strike', value: 'Cobalt Strike', type: 'tool', label: 'Cobalt Strike', shape: SHAPES.tool, color: COLORS.tool, linked: [actors[0].id, actors[1].id] },
-        { id: 'infra-185.220.101.47', value: '185.220.101.47', type: 'infrastructure', label: '185.220.101.47', shape: SHAPES.infrastructure, color: COLORS.infrastructure, linked: [actors[0].id, actors[2].id] }
+        { id: 'infra-203.0.113.47', value: '203.0.113.47', type: 'infrastructure', label: '203.0.113.47', shape: SHAPES.infrastructure, color: COLORS.infrastructure, linked: [actors[0].id, actors[2].id] }
       ];
 
       // NIVEAU 1: Voisins directs (max 8 par acteur)
@@ -565,7 +565,7 @@ function ThreatGraphContent() {
   └─ IOCs: ${typeCounts.ioc}
   Arêtes totales: ${edges.length}
   Entités partagées entre acteurs: ${sharedCount}
-${depthExplorer >= 3 ? '    • CVE-2024-21762 ← Volt Typhoon, Lazarus Group\n    • Cobalt Strike  ← APT29, Lazarus Group\n    • 185.220.101.47 ← APT29, Volt Typhoon' : ''}`);
+${depthExplorer >= 3 ? '    • CVE-2024-21762 ← Volt Typhoon, Lazarus Group\n    • Cobalt Strike  ← APT29, Lazarus Group\n    • 203.0.113.47 ← APT29, Volt Typhoon' : ''}`);
 
       return { edges, nodesToAdd };
     };
