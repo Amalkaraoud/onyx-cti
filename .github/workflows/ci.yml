@@ -36,7 +36,7 @@ jobs:
           -e ./onyx-connectors -e ./onyx-crawlers -e ./onyx-pipeline
       - name: Lint and format (scoring engines and pipeline)
         run: |
-          ruff check onyx-core/onyx_core/intel onyx-core/tests/unit/test_intel_*.py onyx-pipeline
+          ruff check onyx-core/onyx_core/intel onyx-core/onyx_core/services/decay_engine.py onyx-core/onyx_core/services/confidence_composite.py onyx-core/tests/unit/test_intel_*.py onyx-pipeline
           ruff format --check onyx-core/onyx_core/intel onyx-core/tests/unit/test_intel_*.py onyx-pipeline
       - name: Type check (strict)
         run: |

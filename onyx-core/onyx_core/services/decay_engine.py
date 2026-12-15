@@ -38,7 +38,7 @@ def _exp_decay(delta_time: float, half_life: float) -> float:
     return math.exp(-_LN2 * max(0.0, delta_time) / half_life)
 
 
-class DecayState(str, Enum):
+class DecayState(str, Enum):  # noqa: UP042 - StrEnum would change str() of members used in JSON
     """
     Six-state discretization of the continuous decay score.
     Maps to preattentive visual encoding (Axe 3 §3.3).
@@ -309,7 +309,9 @@ def calculate_decay(
 
     match ioc_type:
         case "ipv4" | "ipv6":
-            return decay_ip_with_learned_profile(hours_since_seen, host_type, learned_half_life_hours)
+            return decay_ip_with_learned_profile(
+                hours_since_seen, host_type, learned_half_life_hours
+            )
         case "domain":
             return decay_domain(days, tld, registrar_tier)
         case "url":
