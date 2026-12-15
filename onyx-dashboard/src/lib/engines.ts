@@ -37,6 +37,7 @@ export interface AssessRequest {
 export interface Component {
   name: WeightKey;
   weight: number;
+  effective_weight: number;
   value: number;
   contribution: number;
 }
@@ -47,7 +48,7 @@ export interface AssessResponse {
   composite: number;
   contestation_penalty: number;
   source_known: boolean;
-  analyst_component_derived: boolean;
+  analyst_component_excluded: boolean;
   components: Component[];
 }
 

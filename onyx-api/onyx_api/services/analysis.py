@@ -153,21 +153,24 @@ def assess(p: dict) -> dict[str, Any]:
         contested=contested, contestation_certainty=certainty,
         analyst_override_score=override, weights=w,
     )
-    analyst_part = b.analyst_override if b.analyst_override is not None else (b.source_reliability + b.freshness) / 2
+    eff = b.effective_weights or conf.effective_weights(w, analyst_present=b.analyst_override is not None)
     parts = [
-        ("source", w.source, b.source_reliability), ("corroboration", w.corroboration, b.corroboration),
-        ("freshness", w.freshness, b.freshness), ("context", w.context, b.contextual_relevance),
-        ("analyst", w.analyst, analyst_part),
+        ("source", b.source_reliability), ("corroboration", b.corroboration),
+        ("freshness", b.freshness), ("context", b.contextual_relevance),
+        ("analyst", b.analyst_override if b.analyst_override is not None else 0.0),
     ]
+    configured = {"source": w.source, "corroboration": w.corroboration, "freshness": w.freshness,
+                  "context": w.context, "analyst": w.analyst}
     return {
         "ioc_type": t, "hours_since_seen": hours,
         "decay": round(d, 5), "state": decay.classify_decay_state(d).value,
         "source": source, "source_known": source.lower().strip() in conf.SOURCE_RELIABILITY,
         "composite": round(b.composite, 5),
         "contestation_penalty": b.contestation_penalty,
-        "components": [{"name": k, "weight": round(wt, 4), "value": round(v, 5), "contribution": round(wt * v, 5)}
-                       for k, wt, v in parts],
-        "analyst_component_derived": b.analyst_override is None,
+        "components": [{"name": k, "weight": round(configured[k], 4), "effective_weight": round(eff[k], 4),
+                        "value": round(v, 5), "contribution": round(eff[k] * v * b.contestation_penalty, 5)}
+                       for k, v in parts],
+        "analyst_component_excluded": b.analyst_override is None,
     }
 
 

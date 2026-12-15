@@ -299,8 +299,8 @@ renderBoard();
     F("k_comp").textContent=Math.round(a.composite*100);
     F("k_pen").innerHTML=a.contestation_penalty<1?`malus d'attribution contest\u00e9e : \u00d7${a.contestation_penalty.toFixed(2)}`:"";
     F("stack").innerHTML=a.components.map(p=>`<i title="${names[p.name]} ${Math.round(p.contribution*100)}" style="width:${p.contribution*100}%;background:${cols[p.name]}"></i>`).join("");
-    F("parts").innerHTML=a.components.map(p=>`<tr><td><i style="display:inline-block;width:10px;height:10px;background:${cols[p.name]};margin-right:8px"></i>${names[p.name]}</td><td class="num">${Math.round(p.weight*100)} %</td><td class="num">${p.value.toFixed(2)}</td><td class="num">${(p.contribution*100).toFixed(1)}</td></tr>`).join("");
-    F("anote").innerHTML=(a.source_known?"":"Source inconnue de la table : le moteur applique la fiabilit\u00e9 par d\u00e9faut (0,15). ")+(a.analyst_component_derived?"Sans note analyste, cette composante est la moyenne de la fiabilit\u00e9 de la source et de la fra\u00eecheur.":"Note analyste impos\u00e9e.");
+    F("parts").innerHTML=a.components.map(p=>`<tr><td><i style="display:inline-block;width:10px;height:10px;background:${cols[p.name]};margin-right:8px"></i>${names[p.name]}</td><td class="num">${Math.round((p.effective_weight??p.weight)*100)} %</td><td class="num">${p.value.toFixed(2)}</td><td class="num">${(p.contribution*100).toFixed(1)}</td></tr>`).join("");
+    F("anote").innerHTML=(a.source_known?"":"Source inconnue de la table : le moteur applique la fiabilit\u00e9 par d\u00e9faut (0,15). ")+(a.analyst_component_excluded?"Sans note analyste, son poids est r\u00e9parti sur les quatre autres composantes (poids effectif affich\u00e9).":"Note analyste impos\u00e9e.");
   }
   F("form").addEventListener("input",refresh); refresh();
 })();

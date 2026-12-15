@@ -166,7 +166,7 @@ export function Atelier({ meta }: { meta: EnginesMeta }) {
               {result?.components.map((c) => (
                 <tr key={c.name}>
                   <td><i className="ix-swatch" style={{ background: WEIGHT_COLOR[c.name] }} />{WEIGHT_LABEL[c.name]}</td>
-                  <td>{Math.round(c.weight * 100)} %</td><td>{c.value.toFixed(2)}</td><td>{(c.contribution * 100).toFixed(1)}</td>
+                  <td>{Math.round(c.effective_weight * 100)} %</td><td>{c.value.toFixed(2)}</td><td>{(c.contribution * 100).toFixed(1)}</td>
                 </tr>
               ))}
             </tbody>
@@ -174,8 +174,8 @@ export function Atelier({ meta }: { meta: EnginesMeta }) {
           {result && (
             <p className="ix-note">
               {!result.source_known && 'Source inconnue de la table : fiabilité par défaut (0,15). '}
-              {result.analyst_component_derived
-                ? 'Sans note analyste, cette composante est la moyenne de la fiabilité de la source et de la fraîcheur.'
+              {result.analyst_component_excluded
+                ? 'Sans note analyste, son poids est réparti sur les quatre autres composantes (poids effectif affiché).'
                 : 'Note analyste imposée.'}
             </p>
           )}

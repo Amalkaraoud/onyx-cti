@@ -15,9 +15,11 @@ _s.loader.exec_module(A)
 def test_assess_matches_engine_and_contributions_add_up():
     r = A.assess({"ioc_type": "ipv4", "host_type": "tor_exit", "hours_since_seen": 48, "source": "circl_misp"})
     assert r["decay"] == pytest.approx(0.5, abs=1e-4)
-    total = sum(c["contribution"] for c in r["components"]) * r["contestation_penalty"]
+    total = sum(c["contribution"] for c in r["components"])
     assert total == pytest.approx(r["composite"], abs=1e-3)
-    assert r["analyst_component_derived"] is True
+    assert r["analyst_component_excluded"] is True
+    assert sum(c["effective_weight"] for c in r["components"]) == pytest.approx(1.0, abs=1e-3)
+    assert [c for c in r["components"] if c["name"] == "analyst"][0]["effective_weight"] == 0.0
 
 
 def test_contested_applies_penalty():
@@ -29,7 +31,7 @@ def test_contested_applies_penalty():
 
 def test_analyst_override_replaces_derived_component():
     r = A.assess({"ioc_type": "url", "source": "unknown", "analyst_override_score": 100})
-    assert r["analyst_component_derived"] is False
+    assert r["analyst_component_excluded"] is False
     assert [c for c in r["components"] if c["name"] == "analyst"][0]["value"] == 1.0
 
 

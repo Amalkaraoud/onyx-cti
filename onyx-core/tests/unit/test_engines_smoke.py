@@ -77,3 +77,24 @@ def test_contestation_lowers_composite_and_fresh_beats_stale():
     assert fresh > stale
     assert contested == pytest.approx(fresh * 0.65)
     assert 0.0 <= fresh <= 1.0
+
+
+def test_decay_never_exceeds_one_for_future_timestamps():
+    import math
+    import pytest
+    assert calculate_decay("ipv4", -48.0) == 1.0
+    assert calculate_decay("domain", -1e6) == 1.0
+    with pytest.raises(ValueError):
+        calculate_decay("url", math.nan)
+    with pytest.raises(ValueError):
+        calculate_decay("url", math.inf)
+
+
+def test_no_analyst_decision_redistributes_weight_exactly():
+    b = calculate_composite_confidence("cisa_advisory", 0.8)
+    eff = b.effective_weights
+    assert eff["analyst"] == 0.0
+    assert abs(sum(eff.values()) - 1.0) < 1e-9
+    expected = (eff["source"] * b.source_reliability + eff["corroboration"] * b.corroboration
+                + eff["freshness"] * b.freshness + eff["context"] * b.contextual_relevance)
+    assert abs(expected - b.composite) < 1e-9
