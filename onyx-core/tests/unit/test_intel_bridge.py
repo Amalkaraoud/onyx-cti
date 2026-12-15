@@ -42,7 +42,7 @@ def test_score_what_if_options():
         now=NOW,
         analyst=95,
         context=0.9,
-        decay_profile={"host_type": "bulletproof"},
+        half_life_hours=168,
     )["result"]
     assert hi["composite"] > base
 
@@ -71,8 +71,16 @@ def test_compare():
         ),
         ({"op": "score", "type": "ipv4", "observations": OBS, "analyst": 101}, "0-100"),
         (
-            {"op": "score", "type": "ipv4", "observations": OBS, "decay_profile": {"x": 1}},
-            "decay_profile",
+            {"op": "score", "type": "ipv4", "observations": OBS, "half_life_hours": 0.5},
+            "half_life_hours",
+        ),
+        (
+            {"op": "score", "type": "ipv4", "observations": OBS, "half_life_hours": "soon"},
+            "half_life_hours",
+        ),
+        (
+            {"op": "score", "type": "ipv4", "observations": [{"source": "a", "grade": "Z"}]},
+            "grade",
         ),
         (
             {"op": "score", "type": "ipv4", "observations": [{"source": "a", "verdict": "maybe"}]},

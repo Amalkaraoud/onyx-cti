@@ -66,7 +66,7 @@ def test_scenarios_show_the_promised_effects(tmp_path, routes):
     a, b = sc["same-start-divergent"]["indicators"]
     assert a["timeline"][0]["composite"] == b["timeline"][0]["composite"]
     assert a["final"]["composite"] - b["final"]["composite"] > 0.25
-    assert b["final"]["contradicting_lineages"] == ["microsoft_mstic"]
+    assert b["final"]["contradicting_lineages"] == ["demo-vendor-review"]
     copies, indep = sc["copies-vs-independent"]["indicators"]
     assert copies["naive_mentions"] > indep["naive_mentions"]
     assert len(copies["final"]["independent_lineages"]) == 1

@@ -25,7 +25,7 @@ def test_timeline_explains_each_event():
         OBS,
         end="2026-12-10T00:00:00Z",
         step_hours=24,
-        decay_profile={"host_type": "dedicated_criminal"},
+        half_life_hours=96,
     )
     by_time = {p.at: p for p in pts}
     assert by_time["2026-12-01T00:00:00Z"].reasons == ["First report."]

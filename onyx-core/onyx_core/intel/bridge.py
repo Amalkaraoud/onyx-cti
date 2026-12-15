@@ -14,6 +14,7 @@ from typing import Any
 from onyx_core.intel import ALGORITHM_VERSION
 from onyx_core.intel import convergence as conv
 from onyx_core.intel.history import score_timeline
+from onyx_core.intel.model import HALF_LIFE_HOURS, MAX_HALF_LIFE_HOURS, MIN_HALF_LIFE_HOURS
 from onyx_core.intel.scoring import (
     AnalystDecision,
     Observation,
@@ -24,7 +25,7 @@ from onyx_core.intel.scoring import (
 MAX_OBSERVATIONS = 200
 MAX_PROFILES = 400
 MAX_TECHNIQUES = 1000
-ALLOWED_TYPES = ("ipv4", "ipv6", "domain", "url", "sha256", "sha1", "md5", "email", "cve", "ja3")
+ALLOWED_TYPES = tuple(HALF_LIFE_HOURS)
 
 
 class BridgeError(ValueError):
@@ -49,6 +50,7 @@ def _observations(req: dict[str, Any]) -> list[Observation]:
             "upstream",
             "verdict",
             "reference",
+            "grade",
         }
         out.append(Observation.build(**{k: v for k, v in item.items() if k in keys}))
     return out
@@ -71,16 +73,15 @@ def _score_kwargs(req: dict[str, Any]) -> dict[str, Any]:
         if not 0 <= score <= 100:
             raise BridgeError("analyst must be within 0-100")
         kw["analyst"] = AnalystDecision(score=score, note="what-if", author="you")
-    profile = req.get("decay_profile")
-    if profile is not None:
-        if not isinstance(profile, dict) or set(profile) - {
-            "host_type",
-            "learned_half_life_hours",
-            "tld",
-            "registrar_tier",
-        }:
-            raise BridgeError("unsupported decay_profile keys")
-        kw["decay_profile"] = profile
+    half_life = req.get("half_life_hours")
+    if half_life is not None:
+        try:
+            value = float(half_life)
+        except (TypeError, ValueError) as exc:
+            raise BridgeError("half_life_hours must be a number") from exc
+        if not MIN_HALF_LIFE_HOURS <= value <= MAX_HALF_LIFE_HOURS:
+            raise BridgeError("half_life_hours must be between 1 and 8760")
+        kw["half_life_hours"] = value
     return kw
 
 

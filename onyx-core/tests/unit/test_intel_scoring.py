@@ -6,6 +6,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+from onyx_core.intel.model import Weights
 from onyx_core.intel.scoring import (
     ALGORITHM_VERSION,
     AnalystDecision,
@@ -14,7 +15,6 @@ from onyx_core.intel.scoring import (
     naive_corroboration_count,
     score_indicator,
 )
-from onyx_core.services.confidence_composite import ConfidenceWeights
 
 NOW = "2026-12-15T00:00:00Z"
 
@@ -116,7 +116,7 @@ def test_analyst_decision_is_weighted_and_narrows_band():
     low = score_indicator("url", [a], now=NOW, analyst=AnalystDecision(5))
     assert high.composite > plain.composite > low.composite
     assert (high.band[1] - high.band[0]) < (plain.band[1] - plain.band[0])
-    assert any("not in the reliability table" in u for u in plain.uncertainty_reasons)
+    assert any("cannot be judged" in u for u in plain.uncertainty_reasons)
     with pytest.raises(ValueError):
         AnalystDecision(101)
 
@@ -160,7 +160,7 @@ def test_naive_datetimes_are_utc_and_custom_weights():
         "ipv4",
         [Observation.build(source="spamhaus", last_seen=naive)],
         now=datetime(2026, 12, 15),
-        weights=ConfidenceWeights(0.2, 0.2, 0.4, 0.1, 0.1),
+        weights=Weights(0.2, 0.2, 0.4, 0.1, 0.1),
     )
     assert r.reference_time == "2026-12-14T00:00:00Z"
     assert r.to_dict()["band"][0] <= r.composite

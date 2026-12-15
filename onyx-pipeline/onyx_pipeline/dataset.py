@@ -25,7 +25,7 @@ log = logging.getLogger("onyx_pipeline")
 
 T = TypeVar("T")
 
-FEODO_SOURCE_NAME = "abuse_ch_feodo"  # key in the reliability table
+FEODO_SOURCE_NAME = "abuse_ch_feodo"  # graded B in onyx_core.intel.model.SOURCE_GRADES
 
 
 def _iso(dt: datetime) -> str:
