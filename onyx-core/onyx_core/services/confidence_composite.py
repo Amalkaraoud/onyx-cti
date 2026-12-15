@@ -20,7 +20,6 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-
 # ──────────────────────────────────────────────────────────────────────────────
 # Source Reliability Table (Admiralty Code extended)
 # Tier 1: Primary validated intelligence sources — 0.85–1.00
@@ -81,7 +80,7 @@ _CONTEXTUAL_RELEVANCE_PRIOR = 0.40
 
 # O(1) prefix lookup: built once at module load from SOURCE_RELIABILITY keys.
 # Allows "mandiant_apt_report_2024" → "mandiant_apt" without O(n) scan per call.
-_SOURCE_PREFIX_MAP: dict[str, float] = {k: v for k, v in SOURCE_RELIABILITY.items()}
+_SOURCE_PREFIX_MAP: dict[str, float] = dict(SOURCE_RELIABILITY.items())
 
 
 @dataclass(frozen=True)
@@ -159,16 +158,16 @@ def contextual_relevance(
 
     sector_match = 0.0
     if actor_sectors and ioc_source_campaign_sectors:
-        actor_set = set(s.lower() for s in actor_sectors)
-        ioc_set = set(s.lower() for s in ioc_source_campaign_sectors)
+        actor_set = {s.lower() for s in actor_sectors}
+        ioc_set = {s.lower() for s in ioc_source_campaign_sectors}
         intersection = actor_set & ioc_set
         if intersection:
             sector_match = len(intersection) / len(actor_set | ioc_set)
 
     country_match = 0.0
     if actor_countries and ioc_source_campaign_countries:
-        actor_c = set(c.upper() for c in actor_countries)
-        ioc_c = set(c.upper() for c in ioc_source_campaign_countries)
+        actor_c = {c.upper() for c in actor_countries}
+        ioc_c = {c.upper() for c in ioc_source_campaign_countries}
         intersection = actor_c & ioc_c
         if intersection:
             country_match = len(intersection) / len(actor_c | ioc_c)
