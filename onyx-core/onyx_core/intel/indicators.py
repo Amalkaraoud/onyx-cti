@@ -17,8 +17,16 @@ from dataclasses import dataclass
 from urllib.parse import urlsplit, urlunsplit
 
 SUPPORTED_TYPES = (
-    "ipv4", "ipv6", "domain", "url", "sha256", "sha1", "md5",
-    "email", "ja3", "cve",
+    "ipv4",
+    "ipv6",
+    "domain",
+    "url",
+    "sha256",
+    "sha1",
+    "md5",
+    "email",
+    "ja3",
+    "cve",
 )
 
 _HEX = re.compile(r"^[0-9a-f]+$")
@@ -28,10 +36,19 @@ _LABEL = re.compile(r"^(?!-)[a-z0-9-]{1,63}(?<!-)$")
 _EMAIL = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,255}$")
 
 _REFANG = (
-    ("hxxps://", "https://"), ("hxxp://", "http://"),
-    ("hXXps://", "https://"), ("hXXp://", "http://"),
-    ("[.]", "."), ("(.)", "."), ("{.}", "."), ("[dot]", "."), ("(dot)", "."),
-    ("[:]", ":"), ("[@]", "@"), ("[at]", "@"), ("(at)", "@"),
+    ("hxxps://", "https://"),
+    ("hxxp://", "http://"),
+    ("hXXps://", "https://"),
+    ("hXXp://", "http://"),
+    ("[.]", "."),
+    ("(.)", "."),
+    ("{.}", "."),
+    ("[dot]", "."),
+    ("(dot)", "."),
+    ("[:]", ":"),
+    ("[@]", "@"),
+    ("[at]", "@"),
+    ("(at)", "@"),
 )
 
 
@@ -87,7 +104,7 @@ def _ip(raw: str, version: int) -> str:
     if version == 4 and value.count(":") == 1:
         value = value.split(":", 1)[0]
     if version == 6 and value.startswith("[") and "]" in value:
-        value = value[1:value.index("]")]
+        value = value[1 : value.index("]")]
     if version == 4:
         # ipaddress rejects leading zeros; strip them explicitly ("010" → "10").
         parts = value.split(".")

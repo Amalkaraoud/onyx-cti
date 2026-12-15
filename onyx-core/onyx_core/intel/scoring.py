@@ -32,9 +32,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Iterable, Sequence
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
-from typing import Any, Iterable, Sequence
+from datetime import UTC, datetime
+from typing import Any
 
 from onyx_core.services import confidence_composite as cc
 from onyx_core.services import decay_engine as de
@@ -60,8 +61,8 @@ def _utc(value: datetime | str | None) -> datetime | None:
             raise ValueError(f"invalid timestamp {value!r}") from exc
     if value.tzinfo is None:
         # Naive timestamps are interpreted as UTC, never as local time.
-        value = value.replace(tzinfo=timezone.utc)
-    return value.astimezone(timezone.utc)
+        value = value.replace(tzinfo=UTC)
+    return value.astimezone(UTC)
 
 
 def _iso(value: datetime | None) -> str | None:
@@ -86,7 +87,7 @@ class Observation:
     reference: str | None = None
 
     @staticmethod
-    def build(**kwargs: Any) -> "Observation":
+    def build(**kwargs: Any) -> Observation:
         verdict = str(kwargs.get("verdict") or SUPPORTING).lower()
         if verdict not in VERDICTS:
             raise ValueError(f"verdict must be one of {VERDICTS}")
@@ -179,8 +180,8 @@ def _latest_per_lineage(obs: Sequence[Observation]) -> dict[str, Observation]:
     latest: dict[str, Observation] = {}
     for o in obs:
         cur = latest.get(o.lineage)
-        stamp = o.known_at or datetime.min.replace(tzinfo=timezone.utc)
-        cur_stamp = (cur.known_at if cur else None) or datetime.min.replace(tzinfo=timezone.utc)
+        stamp = o.known_at or datetime.min.replace(tzinfo=UTC)
+        cur_stamp = (cur.known_at if cur else None) or datetime.min.replace(tzinfo=UTC)
         if cur is None or stamp >= cur_stamp:
             latest[o.lineage] = o
     return latest
@@ -198,7 +199,7 @@ def score_indicator(
     weights: cc.ConfidenceWeights | None = None,
 ) -> ScoreResult:
     """Score one indicator from its observations. Pure and deterministic."""
-    when = _utc(now) or datetime.now(timezone.utc)
+    when = _utc(now) or datetime.now(UTC)
     obs = [o if isinstance(o, Observation) else Observation.build(**o) for o in observations]
     if not obs:
         raise ValueError("at least one observation is required")
@@ -231,13 +232,18 @@ def score_indicator(
                 firsts[o.lineage] = o.published
         if firsts:
             ref, basis = max(firsts.values()), "published"
-            uncertainty.append("No source reports when it observed the indicator; freshness uses the original publication date.")
+            uncertainty.append(
+                "No source reports when it observed the indicator; "
+                "freshness uses the original publication date."
+            )
         else:
             ref, basis = None, "unknown"
             uncertainty.append("No timestamp at all: freshness is set to 0.")
 
     if ref is not None and ref > when:
-        warnings.append("An observation timestamp is in the future (clock skew); elapsed time treated as 0.")
+        warnings.append(
+            "An observation timestamp is in the future (clock skew); elapsed time treated as 0."
+        )
     hours = None if ref is None else max(0.0, (when - ref).total_seconds() / 3600.0)
     if supporting and hours is not None:
         freshness = de.calculate_decay(indicator_type, hours, **profile)
@@ -252,16 +258,25 @@ def score_indicator(
         if r > src:
             best_source, src = lineage, r
     if supporting and best_source is not None and src <= cc.SOURCE_RELIABILITY["unknown"]:
-        uncertainty.append(f"Source '{best_source}' is not in the reliability table; the default reliability applies.")
+        uncertainty.append(
+            f"Source '{best_source}' is not in the reliability table; "
+            "the default reliability applies."
+        )
 
     n_ind = len(supporting)
     corroboration = cc.corroboration_score(n_ind) if n_ind else 0.0
     if n_ind == 1:
         uncertainty.append("Only one independent source supports this indicator.")
 
-    ctx = cc._CONTEXTUAL_RELEVANCE_PRIOR if context_relevance is None else max(0.0, min(1.0, float(context_relevance)))
+    ctx = (
+        cc._CONTEXTUAL_RELEVANCE_PRIOR
+        if context_relevance is None
+        else max(0.0, min(1.0, float(context_relevance)))
+    )
     if context_relevance is None:
-        context_reason = context_reason or "No organisational context supplied; neutral prior applied."
+        context_reason = (
+            context_reason or "No organisational context supplied; neutral prior applied."
+        )
 
     ana = None if analyst is None else int(analyst.score) / 100.0
     eff = cc.effective_weights(w, analyst_present=ana is not None)
@@ -276,14 +291,35 @@ def score_indicator(
 
     parts = [
         ("source", src, f"Best original source: {best_source or 'none'} (reliability {src:.2f})."),
-        ("corroboration", corroboration,
-         f"{n_ind} independent lineage(s)" + (f"; {len(copies)} copy/copies ignored" if copies else "") + "."),
-        ("freshness", freshness,
-         ("Last observed" if basis == "observed" else "Published" if basis == "published" else "No date")
-         + (f" {hours / 24:.1f} days ago." if hours is not None else ".")),
+        (
+            "corroboration",
+            corroboration,
+            f"{n_ind} independent lineage(s)"
+            + (f"; {len(copies)} copy/copies ignored" if copies else "")
+            + ".",
+        ),
+        (
+            "freshness",
+            freshness,
+            (
+                "Last observed"
+                if basis == "observed"
+                else "Published"
+                if basis == "published"
+                else "No date"
+            )
+            + (f" {hours / 24:.1f} days ago." if hours is not None else "."),
+        ),
         ("context", ctx, context_reason or "Context relevance supplied by the caller."),
-        ("analyst", ana if ana is not None else 0.0,
-         (f"Analyst decision {analyst.score}/100 by {analyst.author}." if analyst else "No analyst decision; weight redistributed.")),
+        (
+            "analyst",
+            ana if ana is not None else 0.0,
+            (
+                f"Analyst decision {analyst.score}/100 by {analyst.author}."
+                if analyst
+                else "No analyst decision; weight redistributed."
+            ),
+        ),
     ]
     raw = sum(eff[k] * v for k, v, _ in parts)
     composite = max(0.0, min(1.0, raw * multiplier))
@@ -313,9 +349,17 @@ def score_indicator(
         "analyst": None if analyst is None else analyst.score,
         "weights": asdict(w),
         "observations": sorted(
-            [{"source": o.source, "upstream": o.upstream, "verdict": o.verdict,
-              "first_seen": _iso(o.first_seen), "last_seen": _iso(o.last_seen),
-              "published": _iso(o.published)} for o in obs],
+            [
+                {
+                    "source": o.source,
+                    "upstream": o.upstream,
+                    "verdict": o.verdict,
+                    "first_seen": _iso(o.first_seen),
+                    "last_seen": _iso(o.last_seen),
+                    "published": _iso(o.published),
+                }
+                for o in obs
+            ],
             key=lambda d: json.dumps(d, sort_keys=True),
         ),
         "algorithm_version": ALGORITHM_VERSION,
@@ -369,7 +413,9 @@ def explain_change(before: ScoreResult, after: ScoreResult) -> list[str]:
     if new_lineages:
         reasons.append("Independent confirmation from " + ", ".join(new_lineages) + ".")
     if new_copies:
-        reasons.append("Republished by " + ", ".join(new_copies) + " (same lineage: no new confirmation).")
+        reasons.append(
+            "Republished by " + ", ".join(new_copies) + " (same lineage: no new confirmation)."
+        )
     if new_contra:
         reasons.append("Disputed by " + ", ".join(new_contra) + ".")
     if lost and not new_contra:
@@ -382,4 +428,3 @@ def explain_change(before: ScoreResult, after: ScoreResult) -> list[str]:
     if (decayed or (not reasons and abs(delta) > 1e-4)) and after.state == before.state:
         reasons.append("Time elapsed since the last observation (decay).")
     return reasons
-

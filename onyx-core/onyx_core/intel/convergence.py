@@ -15,8 +15,8 @@ that caveat, and a coverage warning when either profile is small.
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
-from typing import Iterable, Mapping
 
 MIN_PROFILE_SIZE = 10
 
@@ -75,7 +75,10 @@ class Similarity:
 
 
 def compare(
-    a: str, b: str, profiles: Mapping[str, set[str]], weights: Mapping[str, float] | None = None,
+    a: str,
+    b: str,
+    profiles: Mapping[str, set[str]],
+    weights: Mapping[str, float] | None = None,
 ) -> Similarity:
     if a not in profiles or b not in profiles:
         raise KeyError("unknown actor")
@@ -86,17 +89,25 @@ def compare(
     # (and never fewer than the two groups being compared).
     n = len(profiles)
     cut = math.log((n + 1) / (max(2, n // 4) + 1)) + 1.0
-    distinctive = sorted((t for t in shared if weights.get(t, 1.0) >= cut), key=lambda t: -weights.get(t, 1.0))
+    distinctive = sorted(
+        (t for t in shared if weights.get(t, 1.0) >= cut), key=lambda t: -weights.get(t, 1.0)
+    )
     warnings = []
     for name, s in ((a, sa), (b, sb)):
         if len(s) < MIN_PROFILE_SIZE:
-            warnings.append(f"{name} has only {len(s)} documented techniques; similarity is unreliable.")
+            warnings.append(
+                f"{name} has only {len(s)} documented techniques; similarity is unreliable."
+            )
     return Similarity(
-        a=a, b=b,
+        a=a,
+        b=b,
         jaccard=round(jaccard(sa, sb), 4),
         weighted=round(weighted_jaccard(sa, sb, weights), 4),
-        shared=shared, distinctive_shared=distinctive,
-        only_a=len(sa - sb), only_b=len(sb - sa), warnings=warnings,
+        shared=shared,
+        distinctive_shared=distinctive,
+        only_a=len(sa - sb),
+        only_b=len(sb - sa),
+        warnings=warnings,
     )
 
 
