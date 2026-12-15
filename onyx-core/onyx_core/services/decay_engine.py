@@ -25,8 +25,17 @@ _LN2 = 0.6931471805599453
 
 
 def _exp_decay(delta_time: float, half_life: float) -> float:
-    """Single exponential decay step. All type-specific functions delegate here."""
-    return math.exp(-_LN2 * delta_time / half_life)
+    """Single exponential decay step. All type-specific functions delegate here.
+
+    Elapsed time below zero (an observation timestamp in the future, typically
+    clock skew between sources) is treated as zero, so the result always stays
+    in [0, 1]. Non-finite inputs and non-positive half-lives are rejected.
+    """
+    if not math.isfinite(delta_time) or not math.isfinite(half_life):
+        raise ValueError("decay inputs must be finite numbers")
+    if half_life <= 0:
+        raise ValueError("half_life must be positive")
+    return math.exp(-_LN2 * max(0.0, delta_time) / half_life)
 
 
 class DecayState(str, Enum):

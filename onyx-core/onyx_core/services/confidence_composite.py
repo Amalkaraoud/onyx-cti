@@ -109,6 +109,7 @@ class ConfidenceBreakdown:
     analyst_override: float | None
     contestation_penalty: float
     composite: float
+    effective_weights: dict[str, float] | None = None
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -189,12 +190,34 @@ def contestation_penalty(
         contestation_certainty: 0.0 = fully contested, 1.0 = fully confirmed.
 
     Returns:
-        Multiplier in [0.05, 1.0].
+        Multiplier in [0.65, 1.0].
     """
     if not contested:
         return 1.0
     # Linear interpolation: fully contested → 0.65 penalty, certain → 1.0
     return max(0.65, contestation_certainty)
+
+
+def effective_weights(weights: ConfidenceWeights, analyst_present: bool) -> dict[str, float]:
+    """Weights actually applied to each component.
+
+    When no analyst decision exists, the analyst weight is spread over the other
+    components in proportion to their configured weights, so the effective weights
+    still sum to 1.0 and each displayed contribution is exact.
+    """
+    base = {
+        "source": weights.source,
+        "corroboration": weights.corroboration,
+        "freshness": weights.freshness,
+        "context": weights.context,
+        "analyst": weights.analyst,
+    }
+    if analyst_present:
+        return base
+    rest = 1.0 - weights.analyst
+    if rest <= 0:
+        raise ValueError("analyst weight cannot be 1.0 when no analyst decision is given")
+    return {k: (0.0 if k == "analyst" else v / rest) for k, v in base.items()}
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -250,13 +273,17 @@ def calculate_composite_confidence(
     if analyst_override_score is not None:
         ana_score = max(0.0, min(1.0, analyst_override_score / 100.0))
 
-    # Weighted sum
+    # Weighted sum. Without an analyst decision the analyst weight is redistributed
+    # proportionally over the four other components. (Earlier versions filled the
+    # analyst slot with (source + freshness) / 2, which silently counted source and
+    # freshness twice and made the displayed weights wrong.)
+    eff = effective_weights(w, analyst_present=ana_score is not None)
     composite = (
-        w.source * src_score
-        + w.corroboration * cor_score
-        + w.freshness * frsh_score
-        + w.context * ctx_score
-        + w.analyst * (ana_score if ana_score is not None else (src_score + frsh_score) / 2.0)
+        eff["source"] * src_score
+        + eff["corroboration"] * cor_score
+        + eff["freshness"] * frsh_score
+        + eff["context"] * ctx_score
+        + eff["analyst"] * (ana_score if ana_score is not None else 0.0)
     )
 
     # Apply contestation penalty as a multiplier
@@ -273,4 +300,5 @@ def calculate_composite_confidence(
         analyst_override=ana_score,
         contestation_penalty=penalty,
         composite=composite,
+        effective_weights=eff,
     )
