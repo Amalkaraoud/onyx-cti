@@ -34,8 +34,11 @@ test.describe("the Python engine in the browser", () => {
   });
 
   test("compares two groups", async ({ page }) => {
-    await page.goto("actors/view/?id=G0016");
-    await page.getByLabel("Other group").selectOption("G0007");
+    // Works with any dataset: open the first group, compare with the first other group offered.
+    await page.goto("actors/");
+    await page.locator("tbody tr a").first().click();
+    await expect(page).toHaveURL(/actors\/view\/\?id=G\d+/);
+    await page.getByLabel("Other group").selectOption({ index: 1 });
     await page.getByRole("button", { name: "Compare with the Python engine" }).click();
     await expect(page.getByText("Weighted similarity").last()).toBeVisible({ timeout: 60_000 });
   });

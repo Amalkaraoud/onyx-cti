@@ -22,6 +22,7 @@ export function SourcesTable({ manifest }: { manifest: Manifest }) {
               <td>
                 <strong>{STATUS_LABEL[r.status] ?? r.status}</strong>
                 {r.status !== "ok" && <div className="small">{r.detail}</div>}
+                {r.warnings.map((w) => <div key={w} className="small"><strong>Warning:</strong> {w}</div>)}
               </td>
               <td className="num">
                 {r.records.toLocaleString("en-GB")}
