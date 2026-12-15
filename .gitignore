@@ -1,0 +1,44 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.db
+*.sqlite3
+
+# Node and Next.js
+node_modules/
+web/.next/
+web/out/
+web/coverage/
+web/tsconfig.tsbuildinfo
+web/next-env.d.ts
+web/test-results/
+web/playwright-report/
+web/screenshots/
+
+# Generated at build time from the pipeline and the engine
+web/public/data/
+web/public/engines/
+web/public/pyodide/
+
+# Pipeline output and caches
+build/
+.cache/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
