@@ -16,7 +16,7 @@ from onyx_core.intel import convergence as conv
 from onyx_core.intel.scoring import score_indicator
 
 from . import SCHEMA_VERSION, scenarios
-from .fetch import Fetcher, FetchError
+from .fetch import Fetcher, FetchError, FetchResult
 from .provenance import ATTACK, EPSS, FEODO, KEV, SourceInfo, SourceRun
 from .sources import attack, epss, feodo, kev
 from .validate import RecordError
@@ -57,8 +57,14 @@ def _convergence(groups: list[dict[str, Any]], top: int = 5) -> dict[str, Any]:
         sims = [conv.compare(a, b, profiles, weights) for b in ids if b != a]
         sims.sort(key=lambda s: (-s.weighted, s.b))
         nearest[a] = [
-            {"id": s.b, "weighted": s.weighted, "jaccard": s.jaccard,
-             "shared": len(s.shared), "distinctive": s.distinctive_shared[:8], "warnings": s.warnings}
+            {
+                "id": s.b,
+                "weighted": s.weighted,
+                "jaccard": s.jaccard,
+                "shared": len(s.shared),
+                "distinctive": s.distinctive_shared[:8],
+                "warnings": s.warnings,
+            }
             for s in sims[:top]
         ]
     return {
@@ -87,6 +93,15 @@ def _score_feodo(records: list[dict[str, Any]], now: datetime) -> list[dict[str,
         out.append({**rec, "observations": [obs], "score": result.to_dict()})
     out.sort(key=lambda r: (-r["score"]["composite"], r["value"]))
     return out
+
+
+def _note_stale(run: SourceRun, results: list[FetchResult], fetcher: Fetcher) -> None:
+    """Flag copies served from the cache because a live download failed."""
+    if fetcher.offline:
+        return
+    stale = sorted(r.retrieved_at for r in results if r.from_cache)
+    if stale:
+        run.warnings.append(f"Live download failed; the last good copy (retrieved {stale[0]}) was used instead.")
 
 
 def build(
@@ -118,6 +133,7 @@ def build(
     def do_attack(run: SourceRun) -> dict[str, Any]:
         res = fetcher.get(ATTACK.url)
         data, rejected = attack.parse(res.json())
+        _note_stale(run, [res], fetcher)
         run.status, run.retrieved_at, run.raw_sha256, run.raw_bytes = "ok", res.retrieved_at, res.sha256, len(res.body)
         run.records, run.rejected = len(data["groups"]) + len(data["techniques"]), rejected
         run.detail = f"ATT&CK matrix modified {data['matrix_modified'] or 'unknown'}"
@@ -132,6 +148,7 @@ def build(
     def do_kev(run: SourceRun) -> dict[str, Any]:
         res = fetcher.get(KEV.url)
         data, rejected = kev.parse(res.json())
+        _note_stale(run, [res], fetcher)
         run.status, run.retrieved_at, run.raw_sha256, run.raw_bytes = "ok", res.retrieved_at, res.sha256, len(res.body)
         run.records, run.rejected = len(data["vulnerabilities"]), rejected
         run.detail = f"catalog {data['meta']['catalog_version']}"
@@ -144,8 +161,11 @@ def build(
         if not kev_data:
             run.status, run.detail = "skipped", "needs the KEV list"
             return None
-        scores, rejected, digests = epss.collect(fetcher, [v["cve"] for v in kev_data["vulnerabilities"]])
-        run.status, run.retrieved_at = "ok", _iso(datetime.now(UTC))
+        scores, rejected, digests, results = epss.collect(fetcher, [v["cve"] for v in kev_data["vulnerabilities"]])
+        _note_stale(run, results, fetcher)
+        # The oldest copy used, so a stale batch never looks fresher than it is.
+        oldest = min((r.retrieved_at for r in results), default=None)
+        run.status, run.retrieved_at = "ok", oldest or _iso(datetime.now(UTC))
         run.raw_sha256 = hashlib.sha256("".join(digests).encode()).hexdigest()
         run.records, run.rejected = len(scores), rejected
         return scores
@@ -163,6 +183,7 @@ def build(
     def do_feodo(run: SourceRun) -> list[dict[str, Any]]:
         res = fetcher.get(FEODO.url)
         records, rejected = feodo.parse(res.json())
+        _note_stale(run, [res], fetcher)
         run.status, run.retrieved_at, run.raw_sha256, run.raw_bytes = "ok", res.retrieved_at, res.sha256, len(res.body)
         run.records, run.rejected = len(records), rejected
         return records

@@ -53,8 +53,7 @@ ATTACK = SourceInfo(
     license="ATT&CK Terms of Use (royalty-free, attribution required)",
     terms_url="https://attack.mitre.org/resources/legal-and-branding/terms-of-use/",
     attribution=(
-        "© The MITRE Corporation. This work is reproduced and distributed "
-        "with the permission of The MITRE Corporation."
+        "© The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation."
     ),
     republish=True,
     terms_checked_on="2026-12-15",
@@ -107,8 +106,10 @@ FEODO = SourceInfo(
 REGISTRY: dict[str, SourceInfo] = {s.id: s for s in (ATTACK, KEV, EPSS, FEODO)}
 
 # Hosts the fetcher may contact. Nothing else, ever.
-ALLOWED_HOSTS = frozenset({
-    "raw.githubusercontent.com",
-    "api.first.org",
-    "feodotracker.abuse.ch",
-})
+ALLOWED_HOSTS = frozenset(
+    {
+        "raw.githubusercontent.com",
+        "api.first.org",
+        "feodotracker.abuse.ch",
+    }
+)

@@ -118,14 +118,25 @@ def test_registry_hosts_are_all_allowlisted():
 def test_cli_offline_build_from_seeded_files(tmp_path, capsys):
     fixtures = __import__("conftest").FIXTURES
     out = tmp_path / "out"
-    code = main([
-        "build", "--out", str(out), "--cache", str(tmp_path / "cache"), "--offline",
-        "--now", "2026-12-15T12:00:00Z",
-        "--seed", f"mitre-attack={fixtures / 'attack_mini.json'}",
-        "--seed", f"cisa-kev={fixtures / 'kev_mini.json'}",
-        "--seed", f"feodotracker={fixtures / 'feodo_mini.json'}",
-        "--strict",
-    ])
+    code = main(
+        [
+            "build",
+            "--out",
+            str(out),
+            "--cache",
+            str(tmp_path / "cache"),
+            "--offline",
+            "--now",
+            "2026-12-15T12:00:00Z",
+            "--seed",
+            f"mitre-attack={fixtures / 'attack_mini.json'}",
+            "--seed",
+            f"cisa-kev={fixtures / 'kev_mini.json'}",
+            "--seed",
+            f"feodotracker={fixtures / 'feodo_mini.json'}",
+            "--strict",
+        ]
+    )
     assert code == 0
     text = capsys.readouterr().out
     assert "cisa-kev" in text and "first-epss     unavailable" in text

@@ -47,4 +47,7 @@ def parse(payload: Any) -> tuple[dict[str, Any], int]:
         "catalog_version": text(payload.get("catalogVersion"), 30),
         "date_released": utc_iso(payload.get("dateReleased"), field="dateReleased"),
     }
-    return {"meta": meta, "vulnerabilities": sorted(seen.values(), key=lambda r: r["date_added"], reverse=True)}, rejected
+    return {
+        "meta": meta,
+        "vulnerabilities": sorted(seen.values(), key=lambda r: r["date_added"], reverse=True),
+    }, rejected

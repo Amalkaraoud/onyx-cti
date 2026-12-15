@@ -26,8 +26,10 @@ def test_attack_parses_active_objects_only():
     assert rejected == 2  # technique without ATT&CK id + non-object
 
 
-@pytest.mark.parametrize("payload", [[], {"type": "x"}, {"type": "bundle", "objects": []},
-                                     {"type": "bundle", "objects": [{"type": "identity"}]}])
+@pytest.mark.parametrize(
+    "payload",
+    [[], {"type": "x"}, {"type": "bundle", "objects": []}, {"type": "bundle", "objects": [{"type": "identity"}]}],
+)
 def test_attack_rejects_unusable_bundles(payload):
     with pytest.raises(RecordError):
         attack.parse(payload)

@@ -35,15 +35,18 @@ def test_prose_removes_citations_links_and_markup():
     assert prose(long, 50).endswith("…") and len(prose(long, 50)) <= 51
 
 
-@pytest.mark.parametrize("raw,expected", [
-    ("2026-12-01", "2026-12-01T00:00:00Z"),
-    ("2026-12-01 10:30:00", "2026-12-01T10:30:00Z"),
-    ("2026-12-01 10:30:00 UTC", "2026-12-01T10:30:00Z"),
-    ("2026-12-01T10:30:00.123Z", "2026-12-01T10:30:00Z"),
-    ("2026-12-01T11:30:00+01:00", "2026-12-01T10:30:00Z"),
-    (None, None),
-    ("", None),
-])
+@pytest.mark.parametrize(
+    "raw,expected",
+    [
+        ("2026-12-01", "2026-12-01T00:00:00Z"),
+        ("2026-12-01 10:30:00", "2026-12-01T10:30:00Z"),
+        ("2026-12-01 10:30:00 UTC", "2026-12-01T10:30:00Z"),
+        ("2026-12-01T10:30:00.123Z", "2026-12-01T10:30:00Z"),
+        ("2026-12-01T11:30:00+01:00", "2026-12-01T10:30:00Z"),
+        (None, None),
+        ("", None),
+    ],
+)
 def test_utc_iso_formats(raw, expected):
     assert utc_iso(raw) == expected
 
@@ -59,8 +62,11 @@ def test_utc_iso_required():
         utc_iso(None, required=True)
 
 
-@given(st.datetimes(min_value=__import__("datetime").datetime(1991, 1, 1),
-                    max_value=__import__("datetime").datetime(2099, 1, 1)))
+@given(
+    st.datetimes(
+        min_value=__import__("datetime").datetime(1991, 1, 1), max_value=__import__("datetime").datetime(2099, 1, 1)
+    )
+)
 def test_utc_iso_round_trip(dt):
     s = dt.replace(microsecond=0).isoformat()
     assert utc_iso(s) == s + "Z"
