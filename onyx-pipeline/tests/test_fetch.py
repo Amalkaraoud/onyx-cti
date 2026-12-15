@@ -156,3 +156,60 @@ def test_stale_copy_is_served_only_when_allowed(tmp_path):
     nothing, _ = make(FakeNet({"/x/y.json": down}), cache_dir=tmp_path / "empty", retries=0, stale_ok=True)
     with pytest.raises(FetchError, match="gave up"):
         nothing.get(URL)
+
+
+@pytest.mark.parametrize(
+    "target,allowed",
+    [
+        ("https://raw.githubusercontent.com/moved.json", True),
+        ("https://evil.example/payload.json", False),
+        ("http://raw.githubusercontent.com/moved.json", False),
+        ("https://user:pw@raw.githubusercontent.com/moved.json", False),
+    ],
+)
+def test_redirects_are_checked_against_the_allowlist(target, allowed):
+    import urllib.request
+    from email.message import Message
+
+    from onyx_pipeline.fetch import _AllowlistRedirectHandler, _RedirectRefused
+
+    handler = _AllowlistRedirectHandler(frozenset({"raw.githubusercontent.com"}))
+    req = urllib.request.Request(URL)
+    if allowed:
+        new = handler.redirect_request(req, None, 302, "Found", Message(), target)
+        assert new is not None and new.full_url == target
+    else:
+        with pytest.raises(_RedirectRefused):
+            handler.redirect_request(req, None, 302, "Found", Message(), target)
+
+
+def test_refused_redirect_fails_fast_without_retrying():
+    from onyx_pipeline.fetch import _RedirectRefused
+
+    calls: list[str] = []
+
+    def opener(req, timeout):
+        calls.append(req.full_url)
+        raise _RedirectRefused("https://evil.example/payload.json")
+
+    f, sleeps = make(opener)
+    with pytest.raises(FetchError, match="redirect to a URL outside the allowlist refused"):
+        f.get(URL)
+    assert calls == [URL] and sleeps == []
+
+
+def test_default_opener_installs_the_allowlist_redirect_handler(monkeypatch):
+    import urllib.request
+
+    from onyx_pipeline import fetch
+
+    seen = {}
+    real = urllib.request.build_opener
+
+    def spy(*handlers):
+        seen["handlers"] = handlers
+        return real(*handlers)
+
+    monkeypatch.setattr(urllib.request, "build_opener", spy)
+    fetch.make_default_opener(frozenset({"raw.githubusercontent.com"}))
+    assert any(isinstance(h, fetch._AllowlistRedirectHandler) for h in seen["handlers"])

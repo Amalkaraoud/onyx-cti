@@ -15,8 +15,9 @@ import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from http.client import HTTPMessage
 from pathlib import Path
-from typing import Any
+from typing import IO, Any
 from urllib.parse import urlsplit
 
 from .provenance import ALLOWED_HOSTS
@@ -60,9 +61,53 @@ class _UnexpectedStatus(Exception):
 Opener = Callable[[urllib.request.Request, float], Any]
 
 
-def _default_opener(req: urllib.request.Request, timeout: float) -> Any:  # pragma: no cover - network
-    # The URL was checked by Fetcher._check_url: HTTPS only, allowlisted host, no credentials.
-    return urllib.request.urlopen(req, timeout=timeout)  # noqa: S310
+class _RedirectRefused(Exception):
+    """A server redirected to a URL that the allowlist does not permit."""
+
+
+def _url_allowed(url: str, allowed_hosts: frozenset[str]) -> bool:
+    parts = urlsplit(url)
+    return (
+        parts.scheme == "https"
+        and (parts.hostname or "").lower() in allowed_hosts
+        and not (parts.username or parts.password)
+    )
+
+
+class _AllowlistRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Follow a redirect only if its target passes the same checks as the original URL.
+
+    Without this, urllib would follow a redirect to any host or to plain HTTP,
+    which would defeat the allowlist.
+    """
+
+    def __init__(self, allowed_hosts: frozenset[str]) -> None:
+        super().__init__()
+        self.allowed_hosts = allowed_hosts
+
+    def redirect_request(
+        self,
+        req: urllib.request.Request,
+        fp: IO[bytes],
+        code: int,
+        msg: str,
+        headers: HTTPMessage,
+        newurl: str,
+    ) -> urllib.request.Request | None:
+        if not _url_allowed(newurl, self.allowed_hosts):
+            raise _RedirectRefused(short_url(newurl))
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def make_default_opener(allowed_hosts: frozenset[str]) -> Opener:
+    """urllib opener whose redirects are re-checked against the allowlist."""
+    opener = urllib.request.build_opener(_AllowlistRedirectHandler(allowed_hosts))
+
+    def _open(req: urllib.request.Request, timeout: float) -> Any:  # pragma: no cover - network
+        # The URL was checked by Fetcher._check_url: HTTPS only, allowlisted host, no credentials.
+        return opener.open(req, timeout=timeout)
+
+    return _open
 
 
 class Fetcher:
@@ -91,7 +136,7 @@ class Fetcher:
         self.backoff = backoff
         self.min_interval = min_interval
         self.allowed_hosts = allowed_hosts
-        self._open = opener or _default_opener
+        self._open = opener or make_default_opener(allowed_hosts)
         self._sleep = sleep
         self._clock = clock
         self._last_call: dict[str, float] = {}
@@ -175,6 +220,8 @@ class Fetcher:
                 last_error = f"HTTP {exc.status}"
                 if exc.status not in RETRYABLE_STATUS:
                     raise FetchError(f"{short_url(url)}: {last_error}") from exc
+            except _RedirectRefused as exc:
+                raise FetchError(f"{short_url(url)}: redirect to a URL outside the allowlist refused ({exc})") from exc
             except urllib.error.HTTPError as exc:
                 last_error = f"HTTP {exc.code}"
                 if exc.code not in RETRYABLE_STATUS:
