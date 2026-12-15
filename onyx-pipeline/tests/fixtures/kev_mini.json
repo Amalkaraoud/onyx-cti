@@ -1,0 +1,7 @@
+{"title": "CISA Catalog of Known Exploited Vulnerabilities", "catalogVersion": "2026.12.11", "dateReleased": "2026-12-11T14:00:00.000Z", "count": 5, "vulnerabilities": [
+ {"cveID": "CVE-2021-44228", "vendorProject": "Apache", "product": "Log4j2", "vulnerabilityName": "Apache Log4j2 Remote Code Execution Vulnerability", "dateAdded": "2021-12-10", "shortDescription": "Apache Log4j2 contains a vulnerability.", "requiredAction": "Apply updates per vendor instructions.", "dueDate": "2021-12-24", "knownRansomwareCampaignUse": "Known", "notes": "", "cwes": ["CWE-20", "CWE-917", "bogus"]},
+ {"cveID": "CVE-2021-44228", "vendorProject": "Apache", "product": "Log4j2", "vulnerabilityName": "Duplicate later listing", "dateAdded": "2022-01-01", "shortDescription": "dup", "requiredAction": "", "dueDate": "2022-01-15", "knownRansomwareCampaignUse": "Unknown", "cwes": []},
+ {"cveID": "cve-2023-4966", "vendorProject": "Citrix", "product": "NetScaler", "vulnerabilityName": "Citrix Bleed", "dateAdded": "2023-10-18", "shortDescription": "Buffer overflow.", "requiredAction": "Apply mitigations.", "dueDate": "2023-11-08", "knownRansomwareCampaignUse": "Unknown"},
+ {"cveID": "CVE-NOT-AN-ID", "dateAdded": "2023-01-01"},
+ {"cveID": "CVE-2020-0001", "dateAdded": "yesterday"}
+]}

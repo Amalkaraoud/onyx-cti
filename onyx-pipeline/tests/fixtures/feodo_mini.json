@@ -1,0 +1,8 @@
+[
+ {"ip_address": "192.0.2.10", "port": 443, "status": "online", "hostname": null, "as_number": 64500, "as_name": "EXAMPLE-AS", "country": "nl", "first_seen": "2026-12-01 10:00:00", "last_online": "2026-12-14", "malware": "QakBot"},
+ {"ip_address": "192.0.2.10", "port": 8080, "status": "offline", "hostname": null, "as_number": 64500, "as_name": "EXAMPLE-AS", "country": "NL", "first_seen": "2026-11-20 08:00:00", "last_online": "2026-12-10", "malware": "QakBot"},
+ {"ip_address": "198.51.100.023", "port": 2222, "status": "offline", "as_number": "x", "as_name": "", "country": "USA", "first_seen": "2025-06-01 00:00:00", "last_online": null, "malware": "Emotet"},
+ {"ip_address": "999.1.1.1", "port": 443, "first_seen": "2026-01-01 00:00:00"},
+ {"ip_address": "203.0.113.5", "port": 99999, "status": "online", "first_seen": "2027-01-01 00:00:00", "malware": "Dridex"},
+ "garbage"
+]

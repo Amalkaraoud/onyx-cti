@@ -86,3 +86,16 @@ infra/nginx/certs/
 
 # --- MaxMind GeoLite2 (download with scripts/download_geolite2.py) ---
 *.mmdb
+
+# --- Python tooling ---
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+.hypothesis/
+
+# --- Generated public dataset (built by onyx-pipeline in CI) ---
+onyx-web/public/data/
