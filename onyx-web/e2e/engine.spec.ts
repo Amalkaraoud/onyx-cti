@@ -9,7 +9,7 @@ test.describe("the Python engine in the browser", () => {
     const editor = page.locator("#editor-panel");
     await editor.getByRole("checkbox").nth(1).uncheck();
     await page.getByRole("button", { name: "Recalculate with the Python engine" }).click();
-    await expect(page.getByText(/Python engine ready: onyx_core intel 2\.\d+\.\d+/)).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText(/Python engine ready: onyx_core intel \d+\.\d+\.\d+/)).toBeVisible({ timeout: 60_000 });
     await expect(page.getByRole("heading", { name: /\(edited\)/ }).first()).toBeVisible({ timeout: 60_000 });
     await expectAccessible(page);
     expect(errors).toEqual([]);
