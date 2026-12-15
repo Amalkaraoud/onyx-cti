@@ -9,9 +9,10 @@ nothing, when a contradiction arrived and when the indicator went stale.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
-from typing import Any, Iterable
+from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from onyx_core.intel.scoring import Observation, ScoreResult, _utc, explain_change, score_indicator
 
@@ -31,10 +32,14 @@ class TimelinePoint:
 
     def to_dict(self) -> dict[str, Any]:
         return {
-            "at": self.at, "composite": self.composite,
+            "at": self.at,
+            "composite": self.composite,
             "band": [round(self.band[0], 4), round(self.band[1], 4)],
-            "freshness": self.freshness, "state": self.state,
-            "independent": self.independent, "event": self.event, "reasons": self.reasons,
+            "freshness": self.freshness,
+            "state": self.state,
+            "independent": self.independent,
+            "event": self.event,
+            "reasons": self.reasons,
         }
 
 
@@ -50,7 +55,7 @@ def score_timeline(
     known = sorted({o.known_at for o in obs if o.known_at})
     if not known:
         raise ValueError("observations need at least one timestamp to build a timeline")
-    stop = _utc(end) or datetime.now(timezone.utc)
+    stop = _utc(end) or datetime.now(UTC)
     if step_hours <= 0:
         raise ValueError("step_hours must be positive")
     events = {t: [o for o in obs if o.known_at == t] for t in known}
@@ -76,12 +81,20 @@ def score_timeline(
         label = None
         if evs:
             label = "; ".join(
-                f"{o.source}" + (f" (via {o.upstream})" if o.upstream else "") + f": {o.verdict}" for o in evs
+                f"{o.source}" + (f" (via {o.upstream})" if o.upstream else "") + f": {o.verdict}"
+                for o in evs
             )
-        points.append(TimelinePoint(
-            at=current.evaluated_at, composite=current.composite, band=current.band,
-            freshness=current.freshness, state=current.state,
-            independent=len(current.independent_lineages), event=label, reasons=reasons,
-        ))
+        points.append(
+            TimelinePoint(
+                at=current.evaluated_at,
+                composite=current.composite,
+                band=current.band,
+                freshness=current.freshness,
+                state=current.state,
+                independent=len(current.independent_lineages),
+                event=label,
+                reasons=reasons,
+            )
+        )
         previous = current
     return points
