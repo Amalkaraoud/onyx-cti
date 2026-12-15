@@ -140,7 +140,9 @@ export default function ExecutiveDashboard() {
     const days = 30;
     const cells = [];
     for (let i = 0; i < days; i++) {
-      const intensity = Math.random();
+      // No per-day activity series is available here; render neutral cells
+      // instead of an invented heatmap.
+      const intensity = 0;
       let color = 'var(--bg-elevated)'; // default slate-800
       if (intensity > 0.8) color = 'var(--color-danger)';
       else if (intensity > 0.6) color = 'var(--color-warning)';

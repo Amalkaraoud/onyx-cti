@@ -787,7 +787,7 @@ export default function ThreatMap3D() {
           criticalityScore: 8,
           source: { name: 'URLhaus', url: u.url || '#' },
           timestamp: new Date(u.date_added).toISOString(),
-          attacker: ['RU', 'CN', 'KP', 'IR'][Math.floor(Math.random()*4)],
+          attacker: 'UNKNOWN', // the source does not attribute this event
           iocs: [{ type: 'url', value: u.url || 'N/A', source: 'URLhaus' }],
           description: `Détection de ${u.threat || 'Malware'} reportée par URLhaus.`
         });
@@ -809,7 +809,7 @@ export default function ThreatMap3D() {
           criticalityScore: g.title.includes('cyber') ? 9 : 6,
           source: { name: 'GDELT', url: g.url || '#' },
           timestamp: new Date(g.seendate).toISOString(),
-          attacker: ['RU', 'CN', 'KP', 'IR'][Math.floor(Math.random()*4)],
+          attacker: 'UNKNOWN', // the source does not attribute this event
           iocs: [{ type: 'domain', value: g.domain || 'N/A', source: 'GDELT' }],
           description: g.title
         });
@@ -969,7 +969,7 @@ export default function ThreatMap3D() {
       targetCountry: target,
       threatType: incident.threatType,
       intensity: incident.criticalityScore,
-      distanceKm: Math.floor(Math.random() * 5000) + 1000,
+      distanceKm: undefined, // not measured
       actors: [origin],
       iocs: incident.iocs,
       description: incident.description || 'Flux d\'attaque détecté via télémétrie'

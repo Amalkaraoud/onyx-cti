@@ -276,8 +276,8 @@ function _buildThematicPages(doc: jsPDF, tlp: string, tlpColor: string, actors: 
     // Mock filtering logic for IoCs
     const actorIocs = iocs.filter(ioc => {
       if (ioc.tags && ioc.tags.includes(actor.name.toLowerCase())) return true;
-      // Assign randomly if no tags just for the thematic page representation
-      return Math.random() > 0.8; 
+      // Only indicators explicitly tagged with the actor are listed.
+      return false;
     }).slice(0, 6);
 
     if (actorIocs.length === 0) {
