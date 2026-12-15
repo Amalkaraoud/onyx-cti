@@ -22,6 +22,7 @@ import structlog
 
 from onyx_api.config import settings
 from onyx_api.services.enrichment import EnrichmentService
+from onyx_api.services.osint_integrations import mark_seed, seed_fallback_enabled
 
 logger = structlog.get_logger("onyx.worker.osint_poller")
 
@@ -342,8 +343,10 @@ async def start_osint_poller(
                 )
 
         # ── Fallback Historique Réel (Zéro Empty State) ──
-        if not all_new:
-            logger.warning("onyx.osint_poller.engage_fallback", message="API Streams empty. Engaging historical real data fallback.")
+        if not all_new and not seed_fallback_enabled():
+            logger.warning("onyx.osint_poller.no_data", message="API streams empty; seed fallback disabled (ONYX_SEED_FALLBACK).")
+        elif not all_new:
+            logger.warning("onyx.osint_poller.engage_fallback", message="API streams empty. Serving labelled, unverified seed data.")
             try:
                 import json
                 import os
@@ -362,9 +365,9 @@ async def start_osint_poller(
 
                     logger.info("onyx.osint_poller.fallback_loaded", count=len(fallback_iocs))
 
-                    for fioc in fallback_iocs:
+                    for fioc in mark_seed(fallback_iocs):
                         fioc["_ingested_at"] = datetime.now(timezone.utc).isoformat()
-                        fioc["source"] = fioc.get("source", "Historical Cache") + " (Fallback)"
+                        fioc["source"] = fioc.get("source", "Seed file") + " (unverified seed)"
                         fioc = await EnrichmentService.enrich_ioc(fioc)
                         all_new.append(fioc)
 

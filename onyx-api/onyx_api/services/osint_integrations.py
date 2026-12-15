@@ -6,6 +6,7 @@ Connects to real-world feeds (AlienVault OTX, MITRE, AbuseIPDB) with resilience.
 from __future__ import annotations
 import gc
 import json
+import os
 import time
 from pathlib import Path
 from datetime import datetime, timezone
@@ -27,15 +28,43 @@ _CACHE_FILE_PATH = Path(__file__).parent.parent.parent / "assets" / "osint_cache
 _static_cache: dict | None = None
 
 
+SEED_ORIGIN = "static_seed_unverified"
+SEED_NOTE = (
+    "Bundled seed record for offline demos. It is not live data and its attribution "
+    "has not been verified; do not use it for blocking decisions."
+)
+
+
+def seed_fallback_enabled() -> bool:
+    """The bundled seed file is served only when explicitly allowed (demo profile)."""
+    return os.getenv("ONYX_SEED_FALLBACK", "false").strip().lower() in {"1", "true", "yes"}
+
+
+def mark_seed(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Copy records and label them as unverified seed data, never as live intelligence."""
+    out = []
+    for r in records:
+        item = dict(r)
+        item["data_origin"] = SEED_ORIGIN
+        item["verified"] = False
+        item["provenance_note"] = SEED_NOTE
+        out.append(item)
+    return out
+
+
 def _load_static_cache() -> dict:
-    """Load the pre-verified static CTI cache file. Cached in-memory after first read."""
+    """Load the bundled seed file (unverified demo content). Cached in memory after first read."""
     global _static_cache
     if _static_cache is not None:
         return _static_cache
     try:
         with open(_CACHE_FILE_PATH, "r", encoding="utf-8") as f:
-            _static_cache = json.load(f)
-        logger.info("Static OSINT cache loaded", path=str(_CACHE_FILE_PATH), iocs=len(_static_cache.get("iocs", [])))
+            raw = json.load(f)
+        _static_cache = {
+            "iocs": mark_seed(list(raw.get("iocs", []))),
+            "threat_actors": mark_seed(list(raw.get("threat_actors", []))),
+        }
+        logger.info("Static OSINT seed loaded", path=str(_CACHE_FILE_PATH), iocs=len(_static_cache["iocs"]))
     except Exception as e:
         logger.error("Failed to load static OSINT cache", error=str(e))
         _static_cache = {"iocs": [], "threat_actors": []}
@@ -77,8 +106,12 @@ def redis_cache_decorator(key_prefix: str, ttl: int = 3600):
                 if cached_raw:
                     return json.loads(cached_raw)
                 
-                # If absolutely no cache exists, fall back to static file
-                logger.error(f"Cache miss for {key_prefix} during an API failure — loading static cache.")
+                # No cache at all: the bundled seed file is used only when allowed,
+                # and its records are labelled as unverified.
+                if not seed_fallback_enabled():
+                    logger.error(f"Cache miss for {key_prefix} during an API failure; returning no data.")
+                    return []
+                logger.error(f"Cache miss for {key_prefix} during an API failure; serving labelled seed data.")
                 static = _load_static_cache()
                 if "mitre" in key_prefix:
                     return static.get("threat_actors", [])
