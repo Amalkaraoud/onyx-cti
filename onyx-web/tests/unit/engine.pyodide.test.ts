@@ -1,4 +1,4 @@
-// Proves that the browser edition runs the same Python engines as the backend:
+// Proves that the browser edition runs the same Python scoring model as the dataset builder:
 // loads Pyodide in Node, mounts the files prepare-assets copied, calls the bridge.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -54,17 +54,33 @@ describe("Python engines under Pyodide", () => {
 
   it("matches the constants the Methodology page prints", () => {
     const got = pyJson(
-      "from onyx_core.services import confidence_composite as cc, decay_engine as de\n" +
-      "from onyx_core.intel import scoring\n" +
-      "json.dumps({'w': cc.DEFAULT_WEIGHTS, 'prior': cc._CONTEXTUAL_RELEVANCE_PRIOR, 'pen': scoring.CONTRADICTION_MAX_PENALTY," +
-      " 'ip': de._IP_HALF_LIFE_HOURS, 'rel': cc.SOURCE_RELIABILITY," +
-      " 'states': [de.classify_decay_state(x).value for x in (0.81, 0.8, 0.51, 0.5, 0.16, 0.15)]})",
-    ) as { w: object; prior: number; pen: number; ip: Record<string, number>; rel: Record<string, number>; states: string[] };
+      "from dataclasses import asdict\n" +
+      "from onyx_core.intel import model, scoring\n" +
+      "json.dumps({'w': asdict(model.Weights()), 'prior': model.CONTEXT_PRIOR, 'pen': scoring.CONTRADICTION_MAX_PENALTY," +
+      " 'hl': model.HALF_LIFE_HOURS, 'floor': model.PERSISTENT_FLOOR, 'bounds': [model.MIN_HALF_LIFE_HOURS, model.MAX_HALF_LIFE_HOURS]," +
+      " 'grades': model.GRADE_RELIABILITY, 'sources': model.SOURCE_GRADES," +
+      " 'thresholds': [t for _, t in model.STATE_THRESHOLDS]," +
+      " 'states': [model.freshness_state(2 ** -x) for x in (0.49, 0.51, 1.49, 1.51, 3.99, 4.01)]})",
+    ) as {
+      w: object; prior: number; pen: number; hl: Record<string, number>; floor: number; bounds: number[];
+      grades: Record<string, number>; sources: Record<string, string>; thresholds: number[]; states: string[];
+    };
     expect(got.w).toEqual(M.DEFAULT_WEIGHTS);
     expect(got.prior).toBe(M.CONTEXT_PRIOR);
     expect(got.pen).toBe(M.CONTRADICTION_MAX_PENALTY);
-    expect(got.ip).toEqual(M.IP_HALF_LIFE_HOURS);
-    for (const [k, v] of Object.entries(M.SOURCE_RELIABILITY_SAMPLE)) expect(got.rel[k]).toBe(v);
+    expect(got.hl).toEqual(M.HALF_LIFE_HOURS);
+    expect(got.floor).toBe(M.PERSISTENT_FLOOR);
+    expect(got.bounds).toEqual([M.HALF_LIFE_BOUNDS.min, M.HALF_LIFE_BOUNDS.max]);
+    expect(got.grades).toEqual(M.GRADE_RELIABILITY);
+    expect(got.sources).toEqual(M.SOURCE_GRADES);
+    const page = M.FRESHNESS_THRESHOLDS.filter((t) => t.above > 0).map((t) => t.above);
+    expect(got.thresholds).toHaveLength(page.length);
+    got.thresholds.forEach((v, i) => expect(v).toBeCloseTo(page[i] ?? Number.NaN, 12));
     expect(got.states).toEqual(["valid", "degrading", "degrading", "stale", "stale", "obsolete"]);
+  });
+
+  it("ships no file from the original platform engines", () => {
+    const manifest = JSON.parse(readFileSync(join(pub, "engines", "manifest.json"), "utf8")) as { files: { path: string }[] };
+    expect(manifest.files.some((f) => f.path.includes("/services/"))).toBe(false);
   });
 });

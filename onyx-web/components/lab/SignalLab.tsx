@@ -17,7 +17,7 @@ interface Edit {
   enabled: boolean[];
   dispute: boolean;
   analyst: number | null;
-  hostType: string;
+  halfLife: number | null;
 }
 
 interface Computed {
@@ -25,25 +25,25 @@ interface Computed {
   final: Score;
 }
 
-const HOST_TYPES = [
-  { value: "default", label: "Unknown hosting (half-life 36 h)" },
-  { value: "bulletproof", label: "Bulletproof hosting (72 h)" },
-  { value: "shared_hosting", label: "Shared hosting (18 h)" },
-  { value: "cloud_legitimate", label: "Large cloud provider (6 h)" },
+const HALF_LIFE_PRESETS: { value: number | null; label: string }[] = [
+  { value: null, label: "Default for this type (72 hours for an IP address)" },
+  { value: 12, label: "Short: 12 hours" },
+  { value: 24, label: "One day" },
+  { value: 168, label: "Long: 7 days" },
 ];
 
 const GUIDE: Record<string, string[]> = {
   "same-start-divergent": [
     "Both addresses start at the same score: one reliable feed reported each of them on the same day.",
     "Move along the timeline. The first address gains independent confirmations; each one lifts the score and resets freshness.",
-    "The second is never seen again. Its freshness decays with the 36-hour half-life of an IP address.",
-    "On day 12 a vendor reports it as a false positive. The dispute multiplier cuts what is left.",
+    "The second is never seen again. Its freshness halves every 72 hours, the default half-life of an IP address.",
+    "On day 12 a fictional vendor reports it as a false positive. The dispute multiplier cuts what is left.",
     "Open the evidence editor and remove the confirmations of the first address: the curves converge. The difference comes from evidence, not from the starting score.",
   ],
   "copies-vs-independent": [
     "The first address appears in five feeds; the second in three. A tool that counts mentions would rank the first one higher.",
     "ONYX traces the four aggregators back to the original report and counts one lineage. Look at 'Copies not counted'.",
-    "The second address has three sources that each observed it themselves: corroboration rises from 0.39 to 0.78.",
+    "The second address has three sources that each observed it themselves: corroboration rises from 0.50 to 0.88.",
     "In the editor, untick the copies of the first address: its score does not change, because copies never counted.",
   ],
 };
@@ -59,7 +59,7 @@ function editedObservations(base: Observation[], edit: Edit, endIso: string): Ob
   const kept = base.filter((_, i) => edit.enabled[i]);
   if (edit.dispute) {
     const at = new Date(Date.parse(endIso) - 2 * 86_400_000).toISOString().replace(".000Z", "Z");
-    kept.push({ source: "microsoft_mstic", verdict: "false_positive", published: at, reference: "What-if dispute added in the lab" });
+    kept.push({ source: "demo-vendor-review", verdict: "false_positive", published: at, reference: "What-if dispute added in the lab" });
   }
   return kept;
 }
@@ -88,7 +88,7 @@ export function SignalLab() {
   const editFor = (i: number): Edit => {
     const key = `${scenario?.id}:${i}`;
     const ind = scenario?.indicators[i];
-    return edits[key] ?? { enabled: ind ? ind.observations.map(() => true) : [], dispute: false, analyst: null, hostType: "default" };
+    return edits[key] ?? { enabled: ind ? ind.observations.map(() => true) : [], dispute: false, analyst: null, halfLife: null };
   };
   const setEdit = (i: number, patch: Partial<Edit>) =>
     setEdits((prev) => ({ ...prev, [`${scenario?.id}:${i}`]: { ...editFor(i), ...patch } }));
@@ -125,7 +125,7 @@ export function SignalLab() {
       }
       const common = {
         type: ind.type, observations: obs,
-        analyst: e.analyst, decay_profile: e.hostType === "default" ? null : { host_type: e.hostType },
+        analyst: e.analyst, half_life_hours: e.halfLife,
       };
       const [tl, sc] = await Promise.all([
         runEngine<{ points: TimelinePoint[] }>({ op: "timeline", ...common, end: scenario.evaluated_at, step_hours: scenario.step_hours }),
@@ -242,12 +242,12 @@ export function SignalLab() {
                     </ul>
                     <label className="row small" style={{ marginTop: "0.6rem" }}>
                       <input type="checkbox" checked={e.dispute} onChange={(ev) => setEdit(i, { dispute: ev.target.checked })} />
-                      Add a vendor dispute two days before the end
+                      Add a dispute from a fictional vendor two days before the end
                     </label>
                     <label className="field" style={{ marginTop: "0.6rem" }}>
-                      Hosting type (sets how fast an address ages)
-                      <select value={e.hostType} onChange={(ev) => setEdit(i, { hostType: ev.target.value })}>
-                        {HOST_TYPES.map((h) => <option key={h.value} value={h.value}>{h.label}</option>)}
+                      Half-life (how fast the evidence ages)
+                      <select value={e.halfLife ?? ""} onChange={(ev) => setEdit(i, { halfLife: ev.target.value === "" ? null : Number(ev.target.value) })}>
+                        {HALF_LIFE_PRESETS.map((h) => <option key={h.label} value={h.value ?? ""}>{h.label}</option>)}
                       </select>
                     </label>
                     <label className="field" style={{ marginTop: "0.6rem" }}>

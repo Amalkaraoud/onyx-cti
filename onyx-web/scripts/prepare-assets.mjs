@@ -1,5 +1,7 @@
 // Copies the Pyodide runtime and the real Python scoring engines into public/
 // so the static site can run them in the browser, and checks the dataset.
+// Only the public scoring model (onyx_core/intel) is shipped; the original
+// platform engines in onyx_core/services stay out of the public edition.
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -18,25 +20,22 @@ for (const f of ["pyodide.mjs", "pyodide.asm.js", "pyodide.asm.wasm", "python_st
   cpSync(join(pyodideSrc, f), join(pyodideDst, f));
 }
 
-// 2. Engine sources: only the dependency-free modules the bridge needs.
-const engineFiles = [
-  "__init__.py",
-  "services/__init__.py",
-  "services/decay_engine.py",
-  "services/confidence_composite.py",
-  ...readdirSync(join(core, "intel")).filter((f) => f.endsWith(".py")).map((f) => `intel/${f}`),
-];
+// 2. Engine sources: only the dependency-free intel modules the bridge needs.
+// The top-level package marker is written here rather than copied, so no file
+// outside onyx_core/intel reaches the browser.
+const PACKAGE_MARKER = '"""ONYX public scoring model, browser edition."""\n';
+const engineFiles = readdirSync(join(core, "intel")).filter((f) => f.endsWith(".py")).map((f) => `intel/${f}`);
 const enginesDst = join(pub, "engines");
 rmSync(enginesDst, { recursive: true, force: true });
 const files = [];
-for (const rel of engineFiles.sort()) {
-  const src = join(core, rel);
+const ship = (rel, body) => {
   const dst = join(enginesDst, "onyx_core", rel);
   mkdirSync(dirname(dst), { recursive: true });
-  cpSync(src, dst);
-  const body = readFileSync(src);
+  writeFileSync(dst, body);
   files.push({ path: `onyx_core/${rel}`, sha256: createHash("sha256").update(body).digest("hex"), bytes: body.length });
-}
+};
+ship("__init__.py", Buffer.from(PACKAGE_MARKER, "utf8"));
+for (const rel of engineFiles.sort()) ship(rel, readFileSync(join(core, rel)));
 const digest = createHash("sha256").update(files.map((f) => f.sha256).join("")).digest("hex");
 writeFileSync(join(enginesDst, "manifest.json"), JSON.stringify({ digest, files }, null, 2));
 
