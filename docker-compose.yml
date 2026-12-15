@@ -1,0 +1,56 @@
+# Full platform on one machine: PostgreSQL, the API and the web client.
+#   python scripts/gen_env.py   # creates .env with random secrets; add an admin account if you want one
+#   docker compose up --build
+#   web: http://localhost:8080   API: http://localhost:8000/api/docs
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: onyx
+      POSTGRES_USER: onyx
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U onyx -d onyx"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    environment:
+      DATABASE_URL: postgresql://onyx:${POSTGRES_PASSWORD}@db:5432/onyx
+      ONYX_ENV: production
+      ONYX_PROXY_HOPS: "0"
+      ONYX_JWT_SECRET: ${ONYX_JWT_SECRET:?set ONYX_JWT_SECRET in .env}
+      ONYX_CORS_ORIGINS: http://localhost:8080
+      ONYX_ADMIN_USERNAME: ${ONYX_ADMIN_USERNAME:-}
+      ONYX_ADMIN_PASSWORD: ${ONYX_ADMIN_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    depends_on: [api]
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+
+volumes:
+  db-data:
