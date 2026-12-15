@@ -12,6 +12,7 @@ Garanties :
 - O(1) appending
 """
 
+import asyncio
 import json
 from typing import Any, AsyncGenerator
 
