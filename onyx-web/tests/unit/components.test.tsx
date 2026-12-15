@@ -53,6 +53,12 @@ describe("sources table", () => {
     for (const s of manifest.sources) expect(screen.getAllByText(s.source.name).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Unavailable|Collected/).length).toBeGreaterThan(0);
   });
+
+  it("shows a warning when a source was served from its last good copy", () => {
+    const stale = { ...manifest, sources: manifest.sources.map((s, i) => (i === 0 ? { ...s, warnings: ["Live download failed; the last good copy was used instead."] } : s)) };
+    render(<SourcesTable manifest={stale} />);
+    expect(screen.getByText(/last good copy was used instead/)).toBeTruthy();
+  });
 });
 
 describe("line chart", () => {

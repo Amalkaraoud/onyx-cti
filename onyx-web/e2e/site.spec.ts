@@ -58,10 +58,12 @@ test("the site sends no request to a third party", async ({ page }) => {
 });
 
 test("vulnerabilities can be searched and expanded", async ({ page }) => {
+  // CVE-2021-44228 (Log4Shell) is in the live KEV catalogue and in the CI fixture.
   await page.goto("vulnerabilities/?q=log4j");
   const rows = page.locator("tbody tr");
   await expect(rows.first()).toBeVisible();
   await page.getByRole("searchbox").fill("CVE-2021-44228");
+  await expect(rows).toHaveCount(1);
   await page.getByRole("button", { name: "CVE-2021-44228" }).click();
   await expect(page.getByText("Required action")).toBeVisible();
 });
