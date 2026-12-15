@@ -4,9 +4,22 @@
 
 ### One-time setup (repository owner)
 
+Publication is switched off by default: until the owner turns it on, a push to `main` builds and tests the site but uploads and publishes nothing, and the daily run is skipped.
+
 1. In **Settings → Pages**, set **Source** to **GitHub Actions**.
-2. Merge the branch into `main`. The `deploy-pages` workflow builds and deploys the site.
-3. The site is published at <https://amalkaraoud.github.io/CTI-Platform-/>.
+2. In **Settings → Secrets and variables → Actions → Variables**, add the repository variable `ONYX_PUBLISH_PAGES` with the value `true`.
+3. Run **Actions → deploy-pages → Run workflow** on `main` (or merge into `main`).
+4. The site is published at <https://amalkaraoud.github.io/CTI-Platform-/>.
+
+With the GitHub CLI, steps 1 to 3 are:
+
+```
+gh api -X POST repos/Amalkaraoud/CTI-Platform-/pages -f build_type=workflow
+gh variable set ONYX_PUBLISH_PAGES --body true --repo Amalkaraoud/CTI-Platform-
+gh workflow run deploy-pages --ref main --repo Amalkaraoud/CTI-Platform-
+```
+
+To stop publishing, delete the variable or set it to anything other than `true`; the site already published stays online until Pages is disabled.
 
 No secret, token or paid service is needed. The workflow uses the built-in `GITHUB_TOKEN` with `pages: write` and `id-token: write` on the deploy job only.
 
@@ -14,8 +27,8 @@ No secret, token or paid service is needed. The workflow uses the built-in `GITH
 
 | Trigger | When |
 |---|---|
-| Push to `main` | Every merge |
-| Schedule | Every day at 05:17 UTC (fresh data) |
+| Push to `main` | Every merge (publishes only when `ONYX_PUBLISH_PAGES` is `true`) |
+| Schedule | Every day at 05:17 UTC (fresh data), only when `ONYX_PUBLISH_PAGES` is `true` |
 | Manual | **Actions → deploy-pages → Run workflow** |
 
 The workflow:
@@ -63,6 +76,7 @@ Dependabot opens weekly pull requests for GitHub Actions, npm (`onyx-web`) and p
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | Deploy job fails with "Pages not enabled" | Source not set to GitHub Actions | Settings → Pages → Source: GitHub Actions |
+| Build succeeds but nothing is published, deploy and smoke are skipped | `ONYX_PUBLISH_PAGES` is not `true` | Add the repository variable, then run the workflow |
 | Build fails at the pipeline step with `--strict` | ATT&CK or KEV unreachable and no cache | Re-run later; the previous site stays online |
 | Page shows "Live download failed; the last good copy … was used" | A source was down during the build | Nothing to do; the next daily build retries |
 | Smoke test fails on manifest age | The CDN served an old copy | Re-run the smoke job after a few minutes |
