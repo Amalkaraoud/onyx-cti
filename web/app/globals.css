@@ -327,3 +327,5 @@ body:has(.nav a[href*="/workspace"][aria-current]) main .eyebrow {color:var(--te
  .trendbar div button {padding:.45rem .6rem}
 }
 @media(max-width:370px){.snapshot dl {grid-template-columns:1fr}.find kbd {display:none}}
+
+.field textarea { width: 100%; font: inherit; }

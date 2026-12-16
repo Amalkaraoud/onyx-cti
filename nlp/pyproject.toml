@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "onyx-nlp"
+version = "4.0.0"
+description = "SciBERT-based ATT&CK technique suggestion, report similarity and IoC extraction for ONYX CTI"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+model = ["numpy>=2", "onnxruntime>=1.20", "tokenizers>=0.21"]
+build = ["torch>=2.6", "transformers>=4.50", "onnx>=1.17", "numpy>=2", "onnxruntime>=1.20", "tokenizers>=0.21"]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[tool.setuptools]
+packages = ["onyx_nlp"]
+
+[tool.setuptools.package-data]
+onyx_nlp = ["*.json", "py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120

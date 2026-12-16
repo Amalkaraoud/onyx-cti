@@ -79,8 +79,8 @@ describe("Python engines under Pyodide", () => {
     expect(got.states).toEqual(["valid", "degrading", "degrading", "stale", "stale", "obsolete"]);
   });
 
-  it("ships only the onyx_engine package", () => {
+  it("ships only the engine and the standard-library report modules", () => {
     const manifest = JSON.parse(readFileSync(join(pub, "engines", "manifest.json"), "utf8")) as { files: { path: string }[] };
-    expect(manifest.files.every((f) => /^onyx_engine\/[a-z_]+\.py$/.test(f.path))).toBe(true);
+    expect(manifest.files.every((f) => /^(onyx_engine\/[a-z_]+|onyx_nlp\/(__init__|iocs|report|text))\.py$/.test(f.path))).toBe(true);
   });
 });

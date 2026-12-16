@@ -90,7 +90,13 @@ request, so a score never goes stale in the database.
 | `GET /taxii2/` and below | TAXII 2.1, read-only | One API root, one collection, paging, `added_after`, `match[id]`, `match[type]`, manifest |
 
 Ids are deterministic, so a partner that imports twice updates the same objects.
-The code is in `api/onyx_api/interop/` (ported from the prototype, see
-[history](history.md)) and `api/onyx_api/routers/interop.py`.
+The code is in `api/onyx_api/interop/` and `api/onyx_api/routers/interop.py`.
 
 See [deployment](deployment.md) and [hosting](hosting.md).
+
+## Report analysis
+
+`nlp/onyx_nlp` holds the indicator rules and SciBERT inference. The model is optional:
+without it the API answers 503 on `/api/nlp/analyze` and the rest is unaffected.
+The free hosting tier is too small for the model, so the public demonstration runs it
+in the visitor's browser. See [SciBERT](scibert.md) and [geolocation](geolocation.md).

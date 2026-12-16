@@ -1,5 +1,8 @@
 ONYX CTI
-Copyright 2026 Amal Karaoud
+Copyright 2026 Amal Karaoud and Mahdi Ghozzi
+
+Developed as a final-year project at I. R. S. Technology. The company's name and
+logo (docs/images/irs-technology.png) are its own and are not licensed here.
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 
@@ -28,6 +31,16 @@ Synthetic indicators (api/onyx_api/seed.py, pipeline/onyx_pipeline/scenarios.py)
   documentation (RFC 5737, RFC 3849, RFC 2606) and fictional sources whose
   names start with "demo-". They describe no real infrastructure and no real
   organisation.
+
+---------------------------------------------------------------------------
+Language model (downloaded at build time, not stored in this repository)
+---------------------------------------------------------------------------
+
+SciBERT, Allen Institute for AI. Apache-2.0. https://github.com/allenai/scibert
+TRAM single-label model, MITRE Center for Threat-Informed Defense. Apache-2.0.
+  https://github.com/center-for-threat-informed-defense/tram
+ONYX converts it to ONNX and quantises it; the weights are not otherwise changed.
+ONNX Runtime Web (web build). MIT. https://github.com/microsoft/onnxruntime
 
 ---------------------------------------------------------------------------
 Third-party software shipped in the web build

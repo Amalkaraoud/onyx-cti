@@ -40,8 +40,33 @@ const ship = (rel, body) => {
   files.push({ path: `onyx_engine/${rel}`, sha256: createHash("sha256").update(body).digest("hex"), bytes: body.length });
 };
 for (const rel of engineFiles.sort()) ship(rel, readFileSync(join(engineSrc, rel)));
+
+// 2b. Report preparation (rules only, standard library) and the ONNX Runtime files.
+const nlpSrc = join(root, "..", "nlp", "onyx_nlp");
+for (const rel of ["__init__.py", "iocs.py", "report.py", "text.py"]) {
+  const body = readFileSync(join(nlpSrc, rel));
+  const dst = join(enginesDst, "onyx_nlp", rel);
+  mkdirSync(dirname(dst), { recursive: true });
+  writeFileSync(dst, body);
+  files.push({ path: `onyx_nlp/${rel}`, sha256: createHash("sha256").update(body).digest("hex"), bytes: body.length });
+}
 const digest = createHash("sha256").update(files.map((f) => f.sha256).join("")).digest("hex");
 writeFileSync(join(enginesDst, "manifest.json"), JSON.stringify({ digest, files }, null, 2));
+const ortDst = join(pub, "ort");
+rmSync(ortDst, { recursive: true, force: true });
+mkdirSync(ortDst, { recursive: true });
+for (const f of ["ort.wasm.min.mjs", "ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm"]) {
+  cpSync(join(root, "node_modules", "onnxruntime-web", "dist", f), join(ortDst, f));
+}
+// The model is only there if it was built (nlp/tools/build_model.py); the page says so otherwise.
+const modelSrc = join(root, "..", "nlp", "model");
+const modelDst = join(pub, "model");
+rmSync(modelDst, { recursive: true, force: true });
+if (existsSync(join(modelSrc, "model_quantized.onnx"))) {
+  mkdirSync(modelDst, { recursive: true });
+  for (const f of ["model_quantized.onnx", "vocab.txt"]) cpSync(join(modelSrc, f), join(modelDst, f));
+  cpSync(join(nlpSrc, "techniques.json"), join(modelDst, "techniques.json"));
+}
 
 // 3. Dataset built by onyx-pipeline.
 const dataManifest = join(pub, "data", "manifest.json");

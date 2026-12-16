@@ -40,7 +40,7 @@ cd web && npm ci && node scripts/prepare-assets.mjs
 NEXT_PUBLIC_API_URL=http://127.0.0.1:8000 npm run dev
 ```
 
-## 3. Public demonstration (free tiers, private repository)
+## 3. Public demonstration (free tiers)
 
 | Part | Service | File |
 |---|---|---|
@@ -49,11 +49,9 @@ NEXT_PUBLIC_API_URL=http://127.0.0.1:8000 npm run dev
 | Database | Neon free plan, PostgreSQL | connection string in Render |
 | Uptime check | GitHub Actions, every six hours | `.github/workflows/uptime.yml` |
 
-No payment method is needed. The repository can stay private: Render's GitHub
-app reads the repositories you grant it. GitHub Pages is not used while the
-repository is private, because Pages on GitHub Free needs a public repository;
-`.github/workflows/pages.yml` stays off. Read [hosting](hosting.md) for what the
-free tiers allow before you rely on them.
+No payment method is needed. Render's GitHub app reads the repositories you grant
+it. GitHub Pages (section 4) can host the same web client; `pages.yml` stays off
+until you enable it. Read [hosting](hosting.md) for what the free tiers allow before you rely on them.
 
 ### Order of operations
 
@@ -107,10 +105,9 @@ free tiers allow before you rely on them.
 Suspend both Render services, delete the Neon project and remove the two
 uptime variables. Nothing else holds data.
 
-## 4. Later, if the repository becomes public
+## 4. GitHub Pages
 
 `.github/workflows/pages.yml` can publish the same web client on GitHub Pages
 (variables `ONYX_PUBLISH_PAGES=true` and `ONYX_API_URL`, Pages source "GitHub
 Actions"); the API's `ONYX_CORS_ORIGINS` then needs `https://<github-user>.github.io`.
-Read [ADR 0006](adr/0006-one-repository.md) first: the history must be cleared
-for publication before the repository is made public.
+

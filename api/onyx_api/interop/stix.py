@@ -1,9 +1,8 @@
 """STIX 2.1 objects and a MISP event from scored indicators. Standard library only.
 
-Ported from the prototype's ``onyx-connectors`` package (2026). The prototype also pushed bundles
-to TAXII, MISP and Splunk servers. Those senders are retired: the platform now publishes a
-read-only TAXII 2.1 collection that partner tools pull from (see ``routers/interop.py``), so the
-API never opens outbound connections to an address that a caller supplies.
+Bundles are only served for download, and partner tools pull the read-only TAXII 2.1
+collection (``routers/interop.py``): the API never opens outbound connections to an
+address that a caller supplies.
 
 Ids are deterministic: the same (kind, value) always gives the same STIX id, so a partner that
 imports twice updates one object instead of creating a duplicate.

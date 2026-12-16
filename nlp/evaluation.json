@@ -1,0 +1,51 @@
+{
+  "test_sentences": 468,
+  "negative_sentences": 75,
+  "techniques_with_examples": 48,
+  "scibert_top1": 0.8269,
+  "scibert_top3": 0.9252,
+  "at_threshold": {
+    "threshold": 0.95,
+    "precision": 0.94,
+    "recall": 0.6026,
+    "false_alarm_rate": 0.0533
+  },
+  "tuning_half": [
+    {
+      "threshold": 0.5,
+      "precision": 0.8702,
+      "recall": 0.7735,
+      "false_alarm_rate": 0.4
+    },
+    {
+      "threshold": 0.7,
+      "precision": 0.9119,
+      "recall": 0.7521,
+      "false_alarm_rate": 0.2267
+    },
+    {
+      "threshold": 0.9,
+      "precision": 0.939,
+      "recall": 0.6902,
+      "false_alarm_rate": 0.1067
+    },
+    {
+      "threshold": 0.95,
+      "precision": 0.9515,
+      "recall": 0.6282,
+      "false_alarm_rate": 0.0667
+    },
+    {
+      "threshold": 0.98,
+      "precision": 0.9738,
+      "recall": 0.4765,
+      "false_alarm_rate": 0.04
+    }
+  ],
+  "keyword_baseline_parent_recall": 0.1859,
+  "keyword_baseline_false_alarm_rate": 0.1467,
+  "similarity_nearest_same_technique": {
+    "scibert_embedding": 0.8355,
+    "tfidf_baseline": 0.4274
+  }
+}

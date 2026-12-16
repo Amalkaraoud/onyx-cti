@@ -9,7 +9,8 @@ which terms, and how the build keeps that true. The audit below was run on
 
 | Content | Origin | Terms |
 | --- | --- | --- |
-| Code, tests, documentation | Written for this repository by Amal Karaoud | Apache-2.0 |
+| Code, tests, documentation | Amal Karaoud and Mahdi Ghozzi (final-year project), later rework by Amal Karaoud | Apache-2.0 |
+| `docs/images/irs-technology.png` | I. R. S. Technology | Company trademark, not licensed by this repository |
 | `data/snapshot/attack.json` | MITRE ATT&CK Enterprise | ATT&CK terms of use, notice required |
 | `data/snapshot/cves.json` | CISA KEV, FIRST EPSS when available | CC0 1.0; EPSS attribution requested |
 | Indicators built by the pipeline | abuse.ch Feodo Tracker when available | CC0 |

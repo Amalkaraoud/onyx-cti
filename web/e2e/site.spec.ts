@@ -5,6 +5,7 @@ const PAGES: { path: string; heading: RegExp }[] = [
   { path: "", heading: /Know why an indicator deserves trust/ },
   { path: "dashboard/", heading: /./ },
   { path: "lab/", heading: /./ },
+  { path: "analyzer/", heading: /From a report to ATT&CK techniques/ },
   { path: "indicators/", heading: /./ },
   { path: "vulnerabilities/", heading: /Exploited in the wild/ },
   { path: "actors/", heading: /Behavioural profiles/ },

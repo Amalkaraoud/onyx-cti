@@ -19,7 +19,7 @@ Sources: <https://render.com/docs/free>, <https://render.com/docs/blueprint-spec
 | No payment method required for free instances | — |
 | Static sites are free and served from a global CDN; they count against the workspace's included bandwidth and build minutes | The web client costs nothing and does not sleep |
 | A Blueprint cannot pass one service's public address to another (`fromService` gives the private hostname) | Both addresses are asked once (`sync: false`) and checked after creation |
-| After you connect GitHub, Render deploys "any repository you have access to" through its GitHub app | The repository can stay private; grant the app this repository only |
+| After you connect GitHub, Render deploys "any repository you have access to" through its GitHub app | Grant the app this repository only |
 
 ## Neon (PostgreSQL)
 
@@ -33,20 +33,18 @@ Source: <https://neon.com/docs/introduction/plans>.
 | 5 GB of public network transfer per month | Exceeding it suspends compute; the API then answers 503 on data routes |
 | Restore window of up to 6 hours on the free plan | Not a backup; the dataset can be rebuilt from the snapshot and the synthetic seed |
 
-## GitHub Pages (not used while the repository is private)
+## GitHub Pages (optional)
 
 Source: <https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits>.
 
 | Fact | Effect on the demonstration |
 |---|---|
-| Pages on GitHub Free needs a public repository | The web client is on Render instead; `pages.yml` stays off |
-| Published sites up to 1 GB; soft bandwidth limit of 100 GB per month | Relevant only if the repository becomes public |
+| Pages on GitHub Free needs a public repository | `pages.yml` runs only when `ONYX_PUBLISH_PAGES=true` |
+| Published sites up to 1 GB; soft bandwidth limit of 100 GB per month | The Analyzer model (111 MB per first visit) counts against it |
 
 ## GitHub Actions (CI and uptime check)
 
-A private repository on GitHub Free has a monthly allowance of Actions minutes.
 The uptime check runs four times a day for under a minute; the CI runs on pushes.
-Check the current allowance in GitHub's Actions billing documentation before relying on it.
 
 ## Consequences
 

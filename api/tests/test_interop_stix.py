@@ -1,4 +1,4 @@
-"""STIX 2.1 and MISP builders, ported from the prototype's export tests."""
+"""STIX 2.1 and MISP builders."""
 
 from __future__ import annotations
 

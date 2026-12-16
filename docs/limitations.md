@@ -71,8 +71,12 @@ Stated plainly so that nobody over-reads the demonstration.
 - **No CVSS scores.** The vulnerability views use CISA KEV and FIRST EPSS; CVSS
   vectors are not collected.
 
-## Repository
+## Not included
 
-- **The repository is private.** Its history before version 4.0.0 holds files
-  that must not be republished ([ADR 0006](adr/0006-one-repository.md)). The
-  demonstration is deployed from it; the source is shared on request.
+| Capability | Why |
+|---|---|
+| Dark-web collection (Tor crawlers) | Needs an isolated environment, legal authorisation and testing before it can be offered |
+| Question answering, chat and autonomous agent | Need a large or third-party model; answers cannot be traced factor by factor |
+| Named-entity recognition with a neural model | No labelled data or trained model for it |
+| Pushing to TAXII, MISP or Splunk servers | The API would open connections to addresses a caller chooses |
+| Graph, search and queue databases | No tested feature needs them |

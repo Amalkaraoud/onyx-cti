@@ -1,6 +1,6 @@
 """Detection rules (Sigma and YARA) from validated indicators. Standard library only.
 
-Ported from the prototype's ``onyx-analyzers`` package (2026). It turns a set of indicators into
+It turns a set of indicators into
 rules that SOC tooling can load:
 
 * Sigma rules (YAML text), one per telemetry category: DNS queries for domains, network

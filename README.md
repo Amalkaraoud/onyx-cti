@@ -2,6 +2,12 @@
 
 **Explainable threat-intelligence scoring: know why an indicator deserves trust, and when it stops deserving it.**
 
+<p><img src="docs/images/irs-technology.png" alt="I. R. S. Technology" width="257"></p>
+
+ONYX CTI was co-developed by **Amal Karaoud** and **Mahdi Ghozzi** as their final-year project (PFE) at
+**I. R. S. Technology**, for the Bachelor's degree in Computer Systems Engineering,
+Faculty of Sciences of Sfax (2025-2026). The code here has been reworked since the defence.
+
 [![CI](https://github.com/Amalkaraoud/CTI-Platform-/actions/workflows/ci.yml/badge.svg)](https://github.com/Amalkaraoud/CTI-Platform-/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-black.svg)](LICENSE)
 
@@ -30,6 +36,8 @@ Analysts block stale infrastructure and cannot explain why a score is what it is
 - **Runs the same engine everywhere.** One standard-library Python package scores
   in the API, in the data pipeline and in your browser (Pyodide), so the demo
   runs the real code.
+- **Reads reports.** Rules extract indicators; a SciBERT model (from MITRE CTID's TRAM, not trained
+  here) suggests ATT&CK techniques for an analyst to check: [method and measures](docs/scibert.md).
 - **Speaks the formats SOC tools read.** STIX 2.1 and MISP exports, Sigma and YARA
   rules, and a read-only TAXII 2.1 server.
 
@@ -39,6 +47,7 @@ Analysts block stale infrastructure and cannot explain why a score is what it is
 |---|---|
 | **Overview** | Dataset counts, freshness of the open sources, score distribution and recent KEV additions |
 | **Signal Lab** | Edit the evidence of an indicator and watch the score move, computed in your browser by the real engine |
+| **Report analyzer** | Paste a report: indicators and suggested ATT&CK techniques, computed in your browser (the model is a 111 MB download) |
 | **Indicators** | Search and filter by kind and state; every score opens its explanation |
 | **Vulnerabilities** | CISA Known Exploited Vulnerabilities with FIRST EPSS, ransomware use, due dates, filters and sorting |
 | **Groups and ATT&CK** | MITRE ATT&CK groups, their techniques on the matrix, and the groups closest by behaviour (with the caveat that similarity is not attribution) |
@@ -99,11 +108,11 @@ flowchart LR
 | [`engine/`](engine) | Scoring engine: lineage, freshness, disputes, canonicalisation, group similarity |
 | [`pipeline/`](pipeline) | Dataset builder: allowlisted HTTPS fetches, strict validation, provenance manifest |
 | [`api/`](api) | FastAPI service: public reads, analyst writes, exports, TAXII, scrypt passwords, JWT, rate limits, audit log |
+| [`nlp/`](nlp) | Indicator rules and SciBERT inference, model build and evaluation |
 | [`web/`](web) | Next.js static export: overview, explorer, Signal Lab, workspace |
 | [`data/snapshot/`](data/snapshot) | Pipeline output committed as a snapshot and loaded by the API and the site |
 
-More in [architecture](docs/architecture.md), the [decision records](docs/adr)
-and the [history](docs/history.md) of the project since the April 2026 prototype.
+More in [architecture](docs/architecture.md) and the [decision records](docs/adr).
 
 ## Technologies
 
@@ -175,14 +184,17 @@ rules are a starting point to review, not tested detections. Read
 
 ## Data, licences and credits
 
-The code is released under the [Apache License 2.0](LICENSE).
+The code is released under the [Apache License 2.0](LICENSE). IP geolocation is optional and uses a database that [you download yourself](docs/geolocation.md).
 Data keeps its owners' terms: MITRE ATT&CK (royalty-free, notice required),
 CISA KEV (CC0 1.0), FIRST EPSS (free to use, attribution requested), abuse.ch Feodo
 Tracker (CC0). The browser engine runs on Pyodide (MPL-2.0). Synthetic indicators
 use only documentation-reserved values. See [NOTICE](NOTICE),
 [data sources](docs/data-sources.md) and [licensing](docs/licensing.md).
 
-## Author
+## Authors and credits
 
-Amal Karaoud — network, systems and cloud security.
-[GitHub](https://github.com/Amalkaraoud)
+- **Amal Karaoud** and **Mahdi Ghozzi**: platform, as their final-year project.
+- **I. R. S. Technology**: host company of the project. Its name and logo belong to it and are not covered by the licence below.
+- **SciBERT** (Allen Institute for AI) and **TRAM** (MITRE Center for Threat-Informed Defense): the language model.
+
+Maintained by [Amal Karaoud](https://github.com/Amalkaraoud).

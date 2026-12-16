@@ -1,4 +1,4 @@
-"""Sigma and YARA generation, ported from the prototype's tests.
+"""Sigma and YARA generation.
 
 Sigma output is parsed with PyYAML. YARA is checked for structure and escaping; no YARA engine
 runs in the test environment, so compilation is not verified here.

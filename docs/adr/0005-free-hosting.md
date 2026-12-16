@@ -14,7 +14,7 @@ a public host.
 |---|---|
 | GitHub Pages only | No backend or database |
 | A free virtual machine | Usually needs a payment method; more to maintain and secure |
-| Render free web service + Neon free PostgreSQL + Pages | Pages needs a public repository on GitHub Free; this one stays private (ADR 0006) |
+| Render free web service + Neon free PostgreSQL + Pages | Pages needs a public repository on GitHub Free |
 | Render free web service + Render static site + Neon free PostgreSQL | No payment method; deploys from a private repository; managed TLS; data survives suspensions |
 
 ## Decision
