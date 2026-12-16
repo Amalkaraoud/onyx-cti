@@ -81,6 +81,14 @@ def main() -> int:
         {"source": "demo-aggregator-1", "upstream": "demo-national-cert", "published": "2026-12-02T00:00:00Z"}]})
     check("what-if score", status == 200 and score.get("copies_ignored") == ["demo-aggregator-1"])
 
+    status, h, bundle = call("GET", f"{base}/api/export/indicators.stix.json")
+    stix_ok = status == 200 and isinstance(bundle, dict) and bundle.get("type") == "bundle"
+    n_ind = sum(1 for o in bundle.get("objects", []) if o.get("type") == "indicator") if stix_ok else 0
+    check("STIX 2.1 export", stix_ok and n_ind > 0, f"{n_ind} indicators")
+    taxii = "application/taxii+json;version=2.1"
+    status, h, disc = call("GET", f"{base}/taxii2/", headers={"Accept": taxii})
+    check("TAXII 2.1 discovery", status == 200 and h.get("content-type") == taxii and bool(disc.get("api_roots")))
+
     status, _, _ = call("POST", f"{base}/api/indicators", {"kind": "ipv4", "value": "192.0.2.1", "observations": []})
     check("writes need a token", status in (401, 422), f"status={status}")
     status, _, _ = call("GET", f"{base}/api/audit")

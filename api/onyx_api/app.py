@@ -20,7 +20,7 @@ from .db import make_engine, session_factory
 from .deps import client_ip
 from .models import Base
 from .ratelimit import RateLimiter
-from .routers import analyst, auth, public, score
+from .routers import analyst, auth, interop, public, score
 from .seed import ensure_admin, is_empty, load_snapshot, mark_schema, rebase_synthetic, seed_synthetic
 
 log = logging.getLogger("onyx_api")
@@ -160,6 +160,6 @@ def create_app(settings: Settings, snapshot_dir: Path | None = None, seed_on_sta
     def root() -> dict[str, str]:
         return {"name": "ONYX CTI API", "docs": "/api/docs", "health": "/api/health"}
 
-    for router in (public.router, score.router, auth.router, analyst.router):
+    for router in (public.router, score.router, auth.router, analyst.router, interop.router):
         app.include_router(router)
     return app
