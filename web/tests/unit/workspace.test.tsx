@@ -72,6 +72,20 @@ describe("workspace", () => {
     expect(screen.getByText(/docker compose up --build/)).toBeTruthy();
   });
 
+  it("offers STIX, MISP, Sigma and YARA downloads from the API and the TAXII address", async () => {
+    render(<Workspace />);
+    const region = await screen.findByRole("region", { name: "Export to other security tools" });
+    const links = within(region).getAllByRole("link");
+    expect(links.map((a) => a.getAttribute("href"))).toEqual([
+      "https://api.example/api/export/indicators.stix.json",
+      "https://api.example/api/export/indicators.misp.json",
+      "https://api.example/api/export/rules.sigma.yml",
+      "https://api.example/api/export/rules.yar",
+    ]);
+    expect(links.every((a) => a.hasAttribute("download"))).toBe(true);
+    expect(within(region).getByText("https://api.example/taxii2/")).toBeTruthy();
+  });
+
   it("lists live indicators, labels them synthetic and explains one", async () => {
     render(<Workspace />);
     expect(await screen.findByText(/scoring algorithm 3\.0\.0/)).toBeTruthy();
