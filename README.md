@@ -15,9 +15,10 @@ Faculty of Sciences of Sfax (2025-2026). The code here has been reworked since t
 [![CI](https://github.com/Amalkaraoud/CTI-Platform-/actions/workflows/ci.yml/badge.svg)](https://github.com/Amalkaraoud/CTI-Platform-/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-black.svg)](LICENSE)
 
-**Demo:** not online yet. [Deployment](docs/deployment.md) runs it on free tiers
-(Render and Neon); its address will be added here. Until then, it starts locally
-with one command (see [Run it locally](#run-it-locally)).
+**[Live demo](https://amalkaraoud.github.io/CTI-Platform-/)** · try the
+[SciBERT report analyzer](https://amalkaraoud.github.io/CTI-Platform-/analyzer/), which runs in your browser
+(111 MB model download on first use). The demo is a static site rebuilt daily from open sources. The analyst
+workspace needs the API, which is not hosted: it starts locally with one command (see [Run it locally](#run-it-locally)).
 
 ![Signal Lab: two indicators with the same starting score diverge as evidence changes](docs/images/signal-lab-divergence.png)
 
