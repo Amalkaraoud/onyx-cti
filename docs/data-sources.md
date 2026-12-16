@@ -29,7 +29,7 @@ The Signal Lab scenarios ([`pipeline/onyx_pipeline/scenarios.py`](../pipeline/on
 
 ## Snapshot used by the API
 
-`data/snapshot/` holds a copy of the pipeline output (ATT&CK, KEV, group similarity and the synthetic lab scenarios), with its `manifest.json` (digests, retrieval times, terms). The API loads ATT&CK and KEV into PostgreSQL on its first start, and the local web image serves the whole snapshot, so neither depends on the upstream sites being reachable. EPSS and Feodo Tracker were not reachable when the bundled snapshot was built; the manifest says so, and the Pages workflow fetches them again on every run. Refresh it with `python -m onyx_pipeline build --out data/snapshot` and commit the result together with the updated manifest.
+`data/snapshot/` holds a copy of the pipeline output (ATT&CK, KEV, group similarity and the synthetic lab scenarios), with its `manifest.json` (digests, retrieval times, terms). The API loads ATT&CK and KEV into PostgreSQL on its first start, and the local web image serves the whole snapshot, so neither depends on the upstream sites being reachable. EPSS and Feodo Tracker were not reachable when the bundled snapshot was built; the manifest says so, and the static site build fetches them again at each deploy. Refresh it with `python -m onyx_pipeline build --out data/snapshot` and commit the result together with the updated manifest.
 
 ## What the manifest records
 
@@ -44,7 +44,7 @@ For each source and each build:
 | `warnings` | For example "Live download failed; the last good copy (retrieved …) was used instead." |
 | `source` | Name, publisher, URL, licence, terms URL, attribution, date the terms were checked |
 
-The manifest also records the schema and algorithm versions, the generation time, and the SHA-256 and size of every data file it describes. The Pages workflow's smoke test fails if ATT&CK or KEV is not `ok` in the deployed manifest.
+The manifest also records the schema and algorithm versions, the generation time, and the SHA-256 and size of every data file it describes. The live build runs with `--strict`: it fails, and falls back to the committed snapshot, if ATT&CK or KEV cannot be read.
 
 ## Handling rules
 

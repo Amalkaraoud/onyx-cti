@@ -1,11 +1,12 @@
 # Free hosting: what it allows
 
-Facts checked on 2026-12-15 against each provider's own documentation. Free
+Facts checked on 2026-12-15 and 2026-12-16 against each provider's own documentation. Free
 tiers change: check the linked pages again before relying on them.
 
-## Render (API)
+## Render (API and web client)
 
-Source: <https://render.com/docs/free> and <https://render.com/docs/blueprint-spec>.
+Sources: <https://render.com/docs/free>, <https://render.com/docs/blueprint-spec>,
+<https://render.com/docs/github> and <https://render.com/docs/environment-variables>.
 
 | Fact | Effect on the demonstration |
 |---|---|
@@ -16,6 +17,9 @@ Source: <https://render.com/docs/free> and <https://render.com/docs/blueprint-sp
 | The filesystem is ephemeral | All state is in PostgreSQL; the image only carries code and the snapshot |
 | `preDeployCommand` is not available on the free plan | The schema is created when the API starts (`create_all`) |
 | No payment method required for free instances | — |
+| Static sites are free and served from a global CDN; they count against the workspace's included bandwidth and build minutes | The web client costs nothing and does not sleep |
+| A Blueprint cannot pass one service's public address to another (`fromService` gives the private hostname) | Both addresses are asked once (`sync: false`) and checked after creation |
+| After you connect GitHub, Render deploys "any repository you have access to" through its GitHub app | The repository can stay private; grant the app this repository only |
 
 ## Neon (PostgreSQL)
 
@@ -29,15 +33,20 @@ Source: <https://neon.com/docs/introduction/plans>.
 | 5 GB of public network transfer per month | Exceeding it suspends compute; the API then answers 503 on data routes |
 | Restore window of up to 6 hours on the free plan | Not a backup; the dataset can be rebuilt from the snapshot and the synthetic seed |
 
-## GitHub Pages (web)
+## GitHub Pages (not used while the repository is private)
 
 Source: <https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits>.
 
 | Fact | Effect on the demonstration |
 |---|---|
-| Pages on GitHub Free needs a public repository | The repository is public |
-| Published sites up to 1 GB; soft bandwidth limit of 100 GB per month | The site is about 15 MB, mostly the Python runtime |
-| Static files only | The API runs elsewhere; the site works read-only without it |
+| Pages on GitHub Free needs a public repository | The web client is on Render instead; `pages.yml` stays off |
+| Published sites up to 1 GB; soft bandwidth limit of 100 GB per month | Relevant only if the repository becomes public |
+
+## GitHub Actions (CI and uptime check)
+
+A private repository on GitHub Free has a monthly allowance of Actions minutes.
+The uptime check runs four times a day for under a minute; the CI runs on pushes.
+Check the current allowance in GitHub's Actions billing documentation before relying on it.
 
 ## Consequences
 
