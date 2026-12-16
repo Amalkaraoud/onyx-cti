@@ -1,1 +1,0 @@
-"""ONYX CTI — Auth Package."""

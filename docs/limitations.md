@@ -1,49 +1,56 @@
-# Limitations
+# Known limitations
 
-What this project does not do, or has not proved yet. Status as of 2026-12-15.
+Stated plainly so that nobody over-reads the demonstration.
 
-## Not yet done or verified
+## Scope
 
-| Item | Status |
-|---|---|
-| Public site online | **Not deployed yet.** The repository owner must merge the branch, set Pages to GitHub Actions and set the repository variable `ONYX_PUBLISH_PAGES` to `true` ([deployment](deployment.md)). Until then the live-demo links in the README return 404. |
-| CI on GitHub | **Not run yet.** All checks pass locally (see [testing](testing.md)); the first GitHub Actions run is the reference. |
-| EPSS and Feodo Tracker in the dataset | Their hosts were unreachable from the development environment, so they could not be tested live. The code handles them and is tested with recorded fixtures; the GitHub runner is expected to reach them. If not, the pages say "unavailable". |
-| Full platform end to end | Login, PostgreSQL, Neo4j, Celery, TAXII against a real client, the nginx edge: written and unit-tested in parts, never run together. |
-| Exports to real MISP, OpenCTI, Splunk | Tested against local stand-in HTTP servers only. |
-| YARA rules | Generated and checked as text; not compiled with `yara`. |
-| Screen-reader testing | Only automated axe-core checks and keyboard tests. |
+- **A demonstration, not a production CTI platform.** No STIX/TAXII exchange, no
+  connectors to commercial feeds, no case management, no SIEM integration.
+- **Synthetic indicators only on the public instance.** The indicators in the
+  workspace use documentation-reserved values (RFC 5737, RFC 3849, `.example`).
+  Real data is limited to MITRE ATT&CK groups and the CISA KEV catalogue.
+- **The score is a model.** It ranks indicators by evidence, independence and age.
+  The weights are documented and testable, not calibrated against ground truth.
+  See [methodology](methodology.md).
 
-## By design
+## Data
 
-- **Scores are not probabilities.** Grade reliabilities, half-lives and weights of the public model are judgements, not learned from labelled data. No precision or recall is claimed. See [methodology](methodology.md#10-known-limits).
-- **Similarity is not attribution.** Group comparisons show shared techniques only.
-- **Lineages rely on declared upstreams.** An aggregator that hides its source is counted as independent.
-- **The public edition knows nothing about the visitor's organisation**, so context relevance is a neutral prior.
-- **No geolocation** in the public edition (GeoLite2 cannot be redistributed).
+- **EPSS and the Feodo Tracker blocklist are missing from the bundled snapshot.**
+  They could not be reached when the snapshot was built; the pipeline records
+  them as unavailable in `data/snapshot/manifest.json`. The Pages workflow
+  fetches them again on every run, so the static site carries them whenever the
+  sources answer.
+- **The API snapshot is fixed at build time.** Refreshing ATT&CK and KEV in the
+  API means rebuilding the snapshot and redeploying, or running
+  `python -m onyx_api load-snapshot` against the database.
 
-## Technical limits of the public edition
+## API
 
-- **First use of the Signal Lab engine downloads about 12 MB** (Pyodide). About 2.4 s to start on a fast machine after download; slower on phones.
-- **CSP needs `'unsafe-inline'` for scripts** because GitHub Pages cannot send headers and the statically exported Next.js runtime uses inline scripts. `frame-ancestors` cannot be set. Impact is limited: no login, no form, no state-changing action.
-- **GitHub Actions are pinned to major version tags**, not to commit SHAs.
-- **Data freshness is daily**, not real time.
-- **GitHub Pages terms** exclude commercial SaaS use; a commercial version needs another host.
+- **Rate limits are kept in memory, per instance.** They reset when the service
+  restarts and are not shared between instances. That fits a single free instance.
+- **No schema migrations.** Tables are created on start-up (`create_all`). A
+  change to an existing table needs a migration tool (Alembic) before real data
+  is stored.
+- **The indicator list scores every indicator on each request.** That is fine for
+  hundreds of indicators and is not designed for millions.
+- **Tokens cannot be revoked individually.** They expire after 30 minutes by
+  default; disabling a user takes effect at once because the user is reloaded
+  from the database on each request.
+- **No password reset or self-service sign-up.** Administrators create accounts.
 
-## Full platform
+## Hosting
 
-- **Several read routes have no authentication** (IOCs, dashboard, MITRE, actors, NLP, agent, chat, reports, engines, WebSocket). The platform listens on `127.0.0.1` by default and must not be exposed until this is fixed.
-- **Token revocation is kept in memory** and lost on restart.
-- **`onyx-nlp` is not tested in CI** (SciBERT and other models are too heavy). No SciBERT weights are shipped; retrieval embeddings use a different model than extraction (see `docs/ARCHITECTURE_CONFORMITY.md`).
-- **`onyx-crawlers` were never run** during this work, including the Tor crawler.
-- **Legacy code quality:** with each package's own Ruff configuration, 144 findings remain in older `onyx_core` modules and 321 in `onyx-api`, outside the engines and pipeline (which are clean and checked in CI). Most are style, import order and modernisation; one real bug they revealed (a missing import in the event bus) was fixed. See [audit](audit.md).
-- **Legacy dashboard** contains unused components with placeholder telemetry; see [legacy-dashboard.md](legacy-dashboard.md).
-- **No Wazuh connector**; MISP, TAXII (OpenCTI, Elastic) and Splunk HEC exist.
-- **Behavioural convergence threshold (0.65)** in the original engine was never reached on the available data and needs recalibration.
+- **Cold starts.** The free API sleeps after 15 minutes and takes about a minute
+  to wake. See [hosting](hosting.md).
+- **Hard monthly limits** on Render and Neon suspend the demonstration rather than
+  bill for it.
+- **No backups beyond Neon's short restore window.** The demonstration can be
+  rebuilt from the repository at any time.
 
-## Licences and ownership
+## Testing
 
-- The code is © Amal Karaoud, all rights reserved ([LICENSE](../LICENSE)).
-- Data stays under its publishers' terms ([data sources](data-sources.md)). MITRE ATT&CK requires its notice.
-- Dependencies keep their own licences (for example Next.js and React under MIT, Pyodide under MPL 2.0). Redistributing the built site includes Pyodide's files under MPL 2.0.
-- MaxMind GeoLite2 may not be redistributed; it is downloaded by each user with their own key.
+- **Browser end-to-end tests run in GitHub Actions.** They need a Playwright
+  browser, which is installed by CI.
+- **Accessibility is checked by automated rules (axe) and keyboard tests.**
+  Automated checks catch part of WCAG 2.2; a manual audit with a screen reader
+  has not been done.
