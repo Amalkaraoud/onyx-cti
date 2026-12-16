@@ -1,26 +1,26 @@
 import Link from "next/link";
 import { DataStamp } from "@/components/home/DataStamp";
-import { REPO_URL } from "@/lib/config";
+import { asset, REPO_URL } from "@/lib/config";
 
 export default function Home() {
   return (
     <>
       <section className="hero reveal">
-        <p className="eyebrow">Cyber threat intelligence, explained</p>
-        <h1>Know why an indicator deserves trust, and when it stops deserving it.</h1>
+        <div className="orbit" aria-hidden="true" style={{backgroundImage: "url(" + asset("orbit.svg") + ")"}} />
+        <p className="eyebrow">Cyber threat intelligence</p>
+        <h1>Know why an indicator <span>deserves trust.</span></h1>
         <p className="lead">
-          ONYX collects open threat data, keeps the provenance of every record, and scores indicators with an engine
-          whose every factor is visible: source reliability, independent corroboration, freshness, context and disputes.
+          Trace each indicator to its source. See how independent evidence, time and conflicting reports change its confidence score.
         </p>
         <div className="row" style={{ margin: "1.5rem 0 1rem" }}>
           <Link href="/dashboard/" className="btn btn-lg">Explore live demo <span aria-hidden="true">→</span></Link>
           <Link href="/lab/" className="btn btn-lg">Open the Signal Lab</Link>
         </div>
-        <DataStamp />
       </section>
+      <DataStamp />
 
       <section aria-labelledby="problem">
-        <h2 id="problem">The problem</h2>
+        <h2 id="problem">What can distort a score?</h2>
         <div className="grid grid-3">
           <div className="panel">
             <h3>Feeds repeat each other</h3>
