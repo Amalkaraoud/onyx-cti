@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { collect, render } from "./third-party-notices.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const pub = join(root, "public");
@@ -18,6 +19,14 @@ mkdirSync(pyodideDst, { recursive: true });
 for (const f of ["pyodide.mjs", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json", "package.json"]) {
   cpSync(join(pyodideSrc, f), join(pyodideDst, f));
 }
+
+// 1b. Licence gate and notices for the third-party code that the site ships.
+const notices = collect(join(root, "package-lock.json"));
+if (notices.refused.length) {
+  for (const r of notices.refused) console.error(`refused: ${r.name}@${r.version} is licensed ${r.licence}`);
+  process.exit(1);
+}
+writeFileSync(join(pub, "THIRD-PARTY-NOTICES.txt"), render(notices.shipped));
 
 // 2. Engine sources: the modules of engine/onyx_engine, standard library only.
 const engineFiles = readdirSync(engineSrc).filter((f) => f.endsWith(".py"));

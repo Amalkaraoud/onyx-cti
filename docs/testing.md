@@ -24,7 +24,7 @@ Node 22. The API image itself uses Python 3.12.
 | Pipeline | 61 passed |
 | API on SQLite | 35 passed |
 | API on PostgreSQL 17 | 35 passed |
-| Web unit | 62 passed; line coverage 91 %, branch coverage 77 % |
+| Web unit | 65 passed; line coverage 91 %, branch coverage 77 % |
 | API container (read-only filesystem, no capabilities) against PostgreSQL 17 | `smoke_api.py`: 18 of 18 checks passed, data kept across a restart |
 | bandit (API) | no issue |
 | pip-audit (API lock file) | no known vulnerability |

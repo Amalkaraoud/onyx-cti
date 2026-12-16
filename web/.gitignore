@@ -10,4 +10,5 @@ next-env.d.ts
 public/pyodide/
 public/engines/
 public/data/
+public/THIRD-PARTY-NOTICES.txt
 screenshots/

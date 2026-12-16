@@ -26,3 +26,6 @@ First public release.
   workflows, external smoke test for a deployed API.
 - Documentation: architecture, threat model, deployment, hosting limits,
   limitations, testing and decision records.
+- Licence gates for the pinned API runtime and for the code the web site ships,
+  a generated third-party notice file linked from every page, and
+  [licensing](docs/licensing.md).

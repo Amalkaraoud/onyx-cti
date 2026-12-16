@@ -39,5 +39,18 @@ Pyodide (web/public/pyodide, copied from the npm package at build time)
   the Python Software Foundation License. Source code for MPL-covered files is
   available from the Pyodide project; this repository does not modify them.
 
-Other dependencies are installed from PyPI and npm under their own licences
-and are not redistributed in this repository.
+The complete list of third-party code shipped by the web site, with licence
+texts, is generated at build time as THIRD-PARTY-NOTICES.txt at the root of
+the site (web/scripts/third-party-notices.mjs).
+
+---------------------------------------------------------------------------
+Dependencies of the API (installed from PyPI, not stored in this repository)
+---------------------------------------------------------------------------
+
+psycopg and psycopg-binary
+  GNU Lesser General Public License v3. Used unmodified as a separately
+  installed library. https://www.psycopg.org/ The binary wheel bundles libpq
+  under the PostgreSQL License.
+
+The other pinned dependencies (api/requirements.lock) are under MIT,
+BSD-3-Clause, Apache-2.0 or PSF licences. See docs/licensing.md.

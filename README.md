@@ -100,7 +100,8 @@ The code is released under the [Apache License 2.0](LICENSE).
 Data keeps its owners' terms: MITRE ATT&CK (royalty-free, notice required),
 CISA KEV (CC0 1.0), FIRST EPSS (free to use, attribution requested), abuse.ch Feodo
 Tracker (CC0). Synthetic indicators use only documentation-reserved values.
-See [NOTICE](NOTICE) and [data sources](docs/data-sources.md).
+See [NOTICE](NOTICE), [data sources](docs/data-sources.md) and [licensing](docs/licensing.md),
+which records the dependency licence audit checked in CI.
 
 ## Limits
 

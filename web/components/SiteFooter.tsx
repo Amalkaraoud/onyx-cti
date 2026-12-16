@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { REPO_URL } from "@/lib/config";
+import { asset, REPO_URL } from "@/lib/config";
 
 export function SiteFooter() {
   return (
@@ -8,7 +8,7 @@ export function SiteFooter() {
         <section>
           <h2>ONYX CTI Community</h2>
           <p>An open-source demonstration built from open data and labelled synthetic indicators. No tracking. Scores are heuristic confidence estimates, not probabilities.</p>
-          <p><a href={REPO_URL} rel="noopener noreferrer">Source code</a> · © 2026 Amal Karaoud · Apache License 2.0</p>
+          <p><a href={REPO_URL} rel="noopener noreferrer">Source code</a> · © 2026 Amal Karaoud · Apache License 2.0 · <a href={asset("THIRD-PARTY-NOTICES.txt")}>Third-party licences</a></p>
         </section>
         <section>
           <h2>Data attribution</h2>
