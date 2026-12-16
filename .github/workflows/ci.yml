@@ -106,12 +106,13 @@ jobs:
         run: |
           python -m pip install -r api/requirements.lock
           python -m pip install -e ./engine -e ./api
-          export ONYX_JWT_SECRET="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+          ONYX_JWT_SECRET="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+          export ONYX_JWT_SECRET
           export DATABASE_URL=sqlite:///./e2e.db ONYX_ENV=development ONYX_HOST=127.0.0.1 PORT=8000
           export ONYX_CORS_ORIGINS=http://localhost:4173 ONYX_SNAPSHOT_DIR="$PWD/data/snapshot" ONYX_RATE_LIMIT=2000
           export ONYX_ADMIN_USERNAME="$E2E_ADMIN_USERNAME" ONYX_ADMIN_PASSWORD="$E2E_ADMIN_PASSWORD"
           nohup python -m onyx_api serve > api.log 2>&1 &
-          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/api/health && exit 0; sleep 1; done
+          for _ in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/api/health && exit 0; sleep 1; done
           cat api.log; exit 1
       - name: Install
         working-directory: web

@@ -1,7 +1,12 @@
-# Render Blueprint for the ONYX CTI API (free web service).
-# The database is an external PostgreSQL (Neon free plan): paste its connection
-# string when Render asks for DATABASE_URL. Values marked sync: false are asked
-# once, when the Blueprint is created, and are never stored in this repository.
+# Render Blueprint: the whole public demo on free plans, deployed from this repository
+# (Render's GitHub app can read a private repository; nothing here needs it public).
+#
+#   onyx-cti-api  free Docker web service: FastAPI + the scoring engine
+#   onyx-cti-web  static site on Render's CDN (static sites have no compute plan)
+#   database      external PostgreSQL on Neon's free plan: paste its connection string
+#
+# Values marked sync: false are asked once, when the Blueprint is created, and are never
+# stored in this repository. docs/deployment.md lists them, with the order to follow.
 services:
   - type: web
     name: onyx-cti-api
@@ -27,9 +32,56 @@ services:
         generateValue: true
       - key: DATABASE_URL
         sync: false
+      # The static site's address, for example https://onyx-cti-web.onrender.com
       - key: ONYX_CORS_ORIGINS
         sync: false
       - key: ONYX_ADMIN_USERNAME
         sync: false
       - key: ONYX_ADMIN_PASSWORD
         sync: false
+
+  - type: web
+    name: onyx-cti-web
+    runtime: static
+    autoDeployTrigger: checksPass
+    # Rebuilds the dataset from the open sources at each deploy, as the CI does; if Python
+    # or a source is unavailable it falls back to the snapshot committed in data/snapshot.
+    buildCommand: >-
+      case "$NEXT_PUBLIC_API_URL" in https://*) ;; *) echo "NEXT_PUBLIC_API_URL must start with https://"; exit 1;; esac &&
+      mkdir -p web/public/data &&
+      { PYTHONPATH=engine:pipeline python3 -m onyx_pipeline build --out web/public/data --cache .cache/onyx-pipeline --strict --allow-stale
+      || { echo "Live dataset build failed: using data/snapshot"; cp data/snapshot/*.json web/public/data/; }; } &&
+      cd web && npm ci --no-audit --no-fund && npm run build
+    staticPublishPath: web/out
+    buildFilter:
+      paths:
+        - web/**
+        - engine/onyx_engine/**
+        - pipeline/onyx_pipeline/**
+        - data/snapshot/**
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: ONYX_REQUIRE_DATA
+        value: "1"
+      # The API's address, for example https://onyx-cti-api.onrender.com
+      - key: NEXT_PUBLIC_API_URL
+        sync: false
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=()
+      - path: /*.mjs
+        name: Content-Type
+        value: text/javascript

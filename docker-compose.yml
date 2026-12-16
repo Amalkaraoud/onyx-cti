@@ -1,6 +1,7 @@
 # Full platform on one machine: PostgreSQL, the API and the web client.
 #   python scripts/gen_env.py   # creates .env with random secrets; add an admin account if you want one
 #   docker compose up --build
+#   Windows: .\Start-ONYX.ps1 does all of this, waits for every service and prints the addresses
 #   web: http://localhost:8080   API: http://localhost:8000/api/docs
 services:
   db:

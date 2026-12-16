@@ -42,3 +42,6 @@ build/
 Thumbs.db
 .idea/
 .vscode/
+
+# Local logs written by Start-ONYX.ps1
+logs/

@@ -1,0 +1,3 @@
+# Reviewed false positives (gitleaks fingerprints). Each line needs a reason.
+# Prototype Makefile: the curl password is a $${ELASTICSEARCH_PASSWORD} environment reference, not a value.
+8a6721dffa79ec766c9879cf7d18fa766132c9b3:Makefile:curl-auth-user:91
