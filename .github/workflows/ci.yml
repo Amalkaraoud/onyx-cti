@@ -80,7 +80,7 @@ jobs:
 
   web:
     name: Web (unit, build, browser tests against a live API)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       ONYX_REQUIRE_DATA: "1"
