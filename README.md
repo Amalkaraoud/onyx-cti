@@ -12,11 +12,11 @@ ONYX CTI was co-developed by **Amal Karaoud** and **Mahdi Ghozzi** as their fina
 **I. R. S. Technology**, for the Bachelor's degree in Computer Systems Engineering,
 Faculty of Sciences of Sfax (2025-2026). The code here has been reworked since the defence.
 
-[![CI](https://github.com/Amalkaraoud/CTI-Platform-/actions/workflows/ci.yml/badge.svg)](https://github.com/Amalkaraoud/CTI-Platform-/actions/workflows/ci.yml)
+[![CI](https://github.com/Amalkaraoud/onyx-cti/actions/workflows/ci.yml/badge.svg)](https://github.com/Amalkaraoud/onyx-cti/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-black.svg)](LICENSE)
 
-**[Live demo](https://amalkaraoud.github.io/CTI-Platform-/)** · try the
-[SciBERT report analyzer](https://amalkaraoud.github.io/CTI-Platform-/analyzer/), which runs in your browser
+**[Live demo](https://amalkaraoud.github.io/onyx-cti/)** · try the
+[SciBERT report analyzer](https://amalkaraoud.github.io/onyx-cti/analyzer/), which runs in your browser
 (111 MB model download on first use). The demo is a static site rebuilt daily from open sources. The analyst
 workspace needs the API, which is not hosted: it starts locally with one command (see [Run it locally](#run-it-locally)).
 
@@ -131,16 +131,16 @@ ruff, bandit, Vitest, Playwright, axe-core, Gitleaks, pip-audit.
 Windows, with Docker Desktop running:
 
 ```powershell
-git clone https://github.com/Amalkaraoud/CTI-Platform-.git
-cd CTI-Platform-
+git clone https://github.com/Amalkaraoud/onyx-cti.git
+cd onyx-cti
 .\Start-ONYX.ps1            # -Stop, -Restart, -Reset; prints the addresses when healthy
 ```
 
 Linux or macOS:
 
 ```bash
-git clone https://github.com/Amalkaraoud/CTI-Platform-.git
-cd CTI-Platform-
+git clone https://github.com/Amalkaraoud/onyx-cti.git
+cd onyx-cti
 python3 scripts/gen_env.py   # creates .env with random secrets
 docker compose up --build --wait
 ```
