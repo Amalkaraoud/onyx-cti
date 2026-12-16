@@ -56,5 +56,5 @@ test("a wrong password gets a generic error", async ({ page }) => {
   await page.getByLabel("Username").fill(user!);
   await page.getByLabel("Password").fill("not-the-password-123");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("alert")).toContainText(/wrong username or password/i);
+  await expect(page.getByRole("alert").filter({ hasText: /wrong username or password/i })).toBeVisible();
 });
