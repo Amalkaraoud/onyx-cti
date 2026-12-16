@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { DataStamp } from "@/components/home/DataStamp";
-import { asset, REPO_URL } from "@/lib/config";
+import { Globe } from "@/components/home/Globe";
+import { REPO_URL } from "@/lib/config";
 
 export default function Home() {
   return (
     <>
       <section className="hero reveal">
-        <div className="orbit" aria-hidden="true" style={{backgroundImage: "url(" + asset("orbit.svg") + ")"}} />
+        <Globe />
         <p className="eyebrow">Cyber threat intelligence</p>
         <h1>Know why an indicator <span>deserves trust.</span></h1>
         <p className="lead">
