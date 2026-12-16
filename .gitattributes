@@ -1,0 +1,7 @@
+# Keep LF line endings in every checkout, Windows included, so that the
+# snapshot hashes, the shell commands and the container builds behave the same
+# on every machine.
+* text=auto eol=lf
+*.png binary
+*.wasm binary
+*.ico binary

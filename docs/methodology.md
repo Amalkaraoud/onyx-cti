@@ -1,8 +1,8 @@
 # Scoring methodology
 
-This document describes algorithm version **3.0.0** of `onyx_core.intel.scoring`, the public ONYX scoring model. Every parameter lives in `onyx-core/onyx_core/intel/model.py`. The same text, in shorter form, is on the website's Methodology page, and a test compares that page's constants with the Python module. If they ever differ, the code is right and this page is a bug.
+This document describes algorithm version **3.0.0** of `onyx_engine.scoring`, the ONYX CTI Community scoring model. Every parameter lives in [`engine/onyx_engine/model.py`](../engine/onyx_engine/model.py), with the reason it was chosen. The same text, in shorter form, is on the website's Methodology page, and a test compares that page's constants with the Python module. If they ever differ, the code is right and this page is a bug.
 
-The public edition (website, dataset builder and in-browser engine) uses only `onyx_core/intel/`. It does not import the original platform engines in `onyx_core/services/` (`decay_engine.py`, `confidence_composite.py`), which the self-hosted platform keeps for its own API. A test fails if a file shipped to the browser imports `onyx_core.services`. See [ADR 0006](adr/0006-independent-public-scoring-model.md).
+The same engine runs in three places: the API (`api/`), the dataset builder (`pipeline/`) and the browser, through Pyodide. It imports only the Python standard library, and a test fails if a module imports anything else. See [ADR 0002](adr/0002-same-engine-in-the-browser.md).
 
 The score is a **decision aid, not a calibrated probability**. A 0.70 does not mean "70% chance of being malicious". It means the evidence is recent, comes from reliable and independent sources, and nothing contradicts it.
 
@@ -39,7 +39,7 @@ If no lineage still supports the indicator, `composite = 0`.
 
 Weights must be finite, non-negative and sum to 1, and the analyst weight must stay below 1. When there is no analyst decision, its weight is spread over the four other components in proportion to their weights, so the effective weights still sum to 1 and each displayed contribution is exact.
 
-Independent corroboration weighs as much as freshness because counting lineages, not mentions, is the point of the model. Context weighs less because the public edition knows nothing about the visitor's organisation.
+Independent corroboration weighs as much as freshness because counting lineages, not mentions, is the point of the model. Context weighs less because the demonstration knows nothing about the visitor's organisation.
 
 Corroboration examples: 1 lineage → 0.50, 2 → 0.75, 3 → 0.875, 5 → 0.97. Each new independent source closes half of the remaining gap.
 
@@ -144,4 +144,4 @@ Similarity is **never attribution**. Shared techniques can come from shared tool
 - A grade describes a source in general, not each report it makes.
 - The score is not calibrated against ground truth; no precision or recall is claimed.
 - Lineages depend on declared upstreams. An aggregator that does not say where it copied from is counted as independent.
-- Context relevance is a neutral prior in the public edition, because the site knows nothing about the visitor's organisation.
+- Context relevance is a neutral prior in the demonstration, because the site knows nothing about the visitor's organisation.

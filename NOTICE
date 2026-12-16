@@ -1,0 +1,56 @@
+ONYX CTI Community
+Copyright 2026 Amal Karaoud
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+---------------------------------------------------------------------------
+Third-party data (data/snapshot and the dataset built by onyx-pipeline)
+---------------------------------------------------------------------------
+
+MITRE ATT&CK(R)
+  (c) 2015-2026 The MITRE Corporation. This work is reproduced and distributed
+  with the permission of The MITRE Corporation. MITRE ATT&CK and ATT&CK are
+  registered trademarks of The MITRE Corporation.
+  Terms of use: https://attack.mitre.org/resources/legal-and-branding/terms-of-use/
+
+CISA Known Exploited Vulnerabilities catalog
+  Cybersecurity and Infrastructure Security Agency (CISA), released under
+  CC0 1.0. https://github.com/cisagov/kev-data/blob/main/LICENSE
+
+EPSS (Exploit Prediction Scoring System), when available in a build
+  FIRST.org, Inc. Attribution requested: "See EPSS at https://www.first.org/epss".
+
+abuse.ch Feodo Tracker, when available in a build
+  abuse.ch, released under CC0 1.0. https://feodotracker.abuse.ch/
+
+Synthetic indicators (api/onyx_api/seed.py, pipeline/onyx_pipeline/scenarios.py)
+  Written for this project. They use only addresses and names reserved for
+  documentation (RFC 5737, RFC 3849, RFC 2606) and fictional sources whose
+  names start with "demo-". They describe no real infrastructure and no real
+  organisation.
+
+---------------------------------------------------------------------------
+Third-party software shipped in the web build
+---------------------------------------------------------------------------
+
+Pyodide (web/public/pyodide, copied from the npm package at build time)
+  Mozilla Public License 2.0. https://github.com/pyodide/pyodide
+  The CPython interpreter and standard library bundled with Pyodide are under
+  the Python Software Foundation License. Source code for MPL-covered files is
+  available from the Pyodide project; this repository does not modify them.
+
+The complete list of third-party code shipped by the web site, with licence
+texts, is generated at build time as THIRD-PARTY-NOTICES.txt at the root of
+the site (web/scripts/third-party-notices.mjs).
+
+---------------------------------------------------------------------------
+Dependencies of the API (installed from PyPI, not stored in this repository)
+---------------------------------------------------------------------------
+
+psycopg and psycopg-binary
+  GNU Lesser General Public License v3. Used unmodified as a separately
+  installed library. https://www.psycopg.org/ The binary wheel bundles libpq
+  under the PostgreSQL License.
+
+The other pinned dependencies (api/requirements.lock) are under MIT,
+BSD-3-Clause, Apache-2.0 or PSF licences. See docs/licensing.md.

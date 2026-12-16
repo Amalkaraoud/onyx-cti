@@ -1,39 +1,46 @@
 #!/usr/bin/env python3
-"""
-Create .env from .env.example with freshly generated secrets (stdlib only).
+"""Create .env from .env.example with fresh random secrets (standard library only).
 
-  python3 scripts/gen_env.py            # create .env if absent
-  python3 scripts/gen_env.py --force    # overwrite
+    python scripts/gen_env.py           # create .env if it does not exist
+    python scripts/gen_env.py --force   # overwrite (the database password changes)
 
-Placeholders of the form <generate-...> and the *_PASSWORD / *_SECRET fields that
-still carry a repository default are replaced by random values. API keys are left
-empty: they come from the providers.
+POSTGRES_PASSWORD and ONYX_JWT_SECRET are generated. The administrator fields stay
+empty: set them yourself before the first start if you want an account.
 """
-import re
+
+from __future__ import annotations
+
+import os
 import secrets
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC, DST = ROOT / ".env.example", ROOT / ".env"
-SECRET_KEYS = re.compile(r"^(ONYX_SECRET_KEY|ONYX_JWT_SECRET|[A-Z0-9_]*PASSWORD)=(.*)$")
+GENERATED = {"POSTGRES_PASSWORD", "ONYX_JWT_SECRET"}
 
 
-def main() -> int:
-    if DST.exists() and "--force" not in sys.argv:
-        print(".env already exists; use --force to regenerate (existing secrets would change).")
+def render(template: str) -> str:
+    lines = []
+    for line in template.splitlines():
+        key, sep, _ = line.partition("=")
+        if sep and key.strip() in GENERATED:
+            line = f"{key.strip()}={secrets.token_urlsafe(48)}"
+        lines.append(line)
+    return "\n".join(lines) + "\n"
+
+
+def main(argv: list[str]) -> int:
+    target = ROOT / ".env"
+    if target.exists() and "--force" not in argv:
+        print(".env already exists; use --force to replace it.")
         return 0
-    out = []
-    for line in SRC.read_text(encoding="utf-8").splitlines():
-        m = SECRET_KEYS.match(line)
-        if m and not m.group(1).startswith("ONYX_BOOTSTRAP"):
-            line = f"{m.group(1)}={secrets.token_hex(32)}"
-        out.append(line)
-    DST.write_text("\n".join(out) + "\n", encoding="utf-8")
-    DST.chmod(0o600)
-    print(f"wrote {DST.name} with generated secrets (mode 600). Bootstrap admin: see README, section Securite.")
+    text = render((ROOT / ".env.example").read_text(encoding="utf-8"))
+    fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        handle.write(text)
+    print(f"Wrote {target.name} with generated secrets.")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv[1:]))

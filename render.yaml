@@ -1,0 +1,35 @@
+# Render Blueprint for the ONYX CTI Community API (free web service).
+# The database is an external PostgreSQL (Neon free plan): paste its connection
+# string when Render asks for DATABASE_URL. Values marked sync: false are asked
+# once, when the Blueprint is created, and are never stored in this repository.
+services:
+  - type: web
+    name: onyx-cti-community-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile.api
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - Dockerfile.api
+        - api/**
+        - engine/onyx_engine/**
+        - data/snapshot/**
+    envVars:
+      - key: ONYX_ENV
+        value: production
+      - key: ONYX_PROXY_HOPS
+        value: "1"
+      - key: ONYX_JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: ONYX_CORS_ORIGINS
+        sync: false
+      - key: ONYX_ADMIN_USERNAME
+        sync: false
+      - key: ONYX_ADMIN_PASSWORD
+        sync: false

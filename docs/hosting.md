@@ -1,59 +1,48 @@
-# Hosting comparison
+# Free hosting: what it allows
 
-Goal: host the public edition on HTTPS for free, with no payment card, no maintenance, and automatic updates. Each fact below comes from the provider's official documentation, **retrieved on 2026-12-15**. Free tiers change often; re-check the linked pages before relying on them.
+Facts checked on 2026-12-15 against each provider's own documentation. Free
+tiers change: check the linked pages again before relying on them.
 
-## Summary
+## Render (API)
 
-| Need | GitHub Pages | Cloudflare Pages | Render (free) | Hugging Face Spaces |
-|---|---|---|---|---|
-| Static site, free, no card | Yes | Yes (account needed) | Yes (static sites) | Static HTML Spaces only |
-| Runs Python server code | No | No (Workers/Functions are JavaScript) | Yes, sleeps after 15 min | Docker Spaces need a paid plan to create |
-| Database | No | No (D1/KV are separate products) | Free Postgres expires after 30 days | No persistent disk on the free tier |
-| Cold start | None | None | About 1 minute after sleep | Sleeps when unused |
-| Deploy from this repository's CI | Native (`actions/deploy-pages`) | Needs an API token secret | Needs an account and a deploy hook | Needs a token |
-| New account for the author | No | Yes | Yes | Yes |
+Source: <https://render.com/docs/free> and <https://render.com/docs/blueprint-spec>.
 
-**Decision: GitHub Pages** for the public edition ([ADR 0001](adr/0001-static-site-on-github-pages.md)). It needs no new account, no secret and no card, has no cold start, and deploys from the existing workflow. If a backend demo is wanted later, Render's free web service is the only option above that runs the FastAPI code for free, with the caveats listed below.
+| Fact | Effect on the demonstration |
+|---|---|
+| A free web service spins down after 15 minutes without inbound traffic | The first request after a pause waits for the service to start |
+| Starting again takes about one minute | The workspace shows "waking the API" and polls `/api/health` for up to two minutes |
+| 750 free instance hours per workspace per month | Enough for one service running all month; a second always-on free service would not fit |
+| Usage beyond the free limits suspends free services until the next month | The demo stops; it is not billed |
+| The filesystem is ephemeral | All state is in PostgreSQL; the image only carries code and the snapshot |
+| `preDeployCommand` is not available on the free plan | The schema is created when the API starts (`create_all`) |
+| No payment method required for free instances | — |
 
-## Provider facts
+## Neon (PostgreSQL)
 
-### GitHub Pages
+Source: <https://neon.com/docs/introduction/plans>.
 
-Source: <https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits>
+| Fact | Effect on the demonstration |
+|---|---|
+| 1 GB of storage per project on the free plan; writes fail at the cap | The demo database uses a few megabytes |
+| Compute scales to zero after 5 minutes idle | The first query after a pause adds a short delay |
+| 100 CU-hours per project per month (about 400 hours at 0.25 CU) | Exceeding it suspends compute until the next month; data is kept |
+| 5 GB of public network transfer per month | Exceeding it suspends compute; the API then answers 503 on data routes |
+| Restore window of up to 6 hours on the free plan | Not a backup; the dataset can be rebuilt from the snapshot and the synthetic seed |
 
-- Published site at most 1 GB; source repository recommended under 1 GB.
-- Deployments time out after 10 minutes.
-- Soft bandwidth limit of 100 GB per month; soft limit of 10 builds per hour, which does not apply when a custom GitHub Actions workflow builds and deploys the site (the case here).
-- Requests may be rate limited (HTTP 429).
-- Not intended for running an online business, e-commerce site or SaaS, or for sensitive transactions such as sending passwords or card numbers.
-- HTTPS on `*.github.io` is automatic. Custom response headers are not supported, which is why the CSP is a `<meta>` tag.
+## GitHub Pages (web)
 
-### Cloudflare Pages (free plan)
+Source: <https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits>.
 
-Source: <https://developers.cloudflare.com/pages/platform/limits>
+| Fact | Effect on the demonstration |
+|---|---|
+| Pages on GitHub Free needs a public repository | The community repository is public |
+| Published sites up to 1 GB; soft bandwidth limit of 100 GB per month | The site is about 15 MB, mostly the Python runtime |
+| Static files only | The API runs elsewhere; the site works read-only without it |
 
-- 500 builds per month, one concurrent build.
-- At most 20,000 files per site, 25 MiB per file.
-- 100 custom domains per project.
-- Supports a `_headers` file, so a stricter CSP with `frame-ancestors` would be possible. Requires a Cloudflare account and an API token stored as a GitHub secret.
+## Consequences
 
-### Render (free instance)
-
-Source: <https://render.com/docs/free>
-
-- Free web services spin down after 15 minutes without traffic and take about one minute to start again.
-- 750 free instance hours per workspace per month.
-- Free Postgres: one per workspace, 1 GB, **expires 30 days after creation** (14-day grace period, then deleted), no backups.
-- Without a payment method on file, exceeding free limits suspends services; nothing is charged.
-
-### Hugging Face Spaces
-
-Source: <https://huggingface.co/docs/hub/en/spaces-overview>
-
-- The free CPU Basic hardware has 2 vCPU, 16 GB RAM and 50 GB of non-persistent disk, and sleeps when unused.
-- **Creating Docker and Gradio Spaces now requires a paid plan**; Static HTML Spaces stay free for everyone.
-- Only ports 80, 443 and 8080 are exposed.
-
-## Why not the others for the full platform
-
-The full platform needs Redis, PostgreSQL, Neo4j, MongoDB, Elasticsearch and Qdrant running together. No free tier above runs that set permanently, and free databases that expire or have no backup are not suitable for analyst data. The full platform is therefore documented for a local or private deployment with Docker Compose ([deployment.md](deployment.md)).
+- The public demonstration is a showcase, not a service: no SLA, cold starts, and
+  hard monthly limits.
+- Use synthetic data only on the public instance.
+- For anything beyond a demonstration, run the Docker Compose stack on a host you
+  control, or move the API and database to paid plans.
