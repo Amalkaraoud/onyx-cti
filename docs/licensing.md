@@ -1,6 +1,6 @@
 # Licensing
 
-ONYX CTI Community is released under the [Apache License 2.0](../LICENSE).
+ONYX CTI is released under the [Apache License 2.0](../LICENSE).
 This page records what else the repository and its deployments contain, under
 which terms, and how the build keeps that true. The audit below was run on
 2026-12-16 against `web/package-lock.json` and `api/requirements.lock`.

@@ -1,6 +1,6 @@
 # Deployment
 
-Three ways to run ONYX CTI Community, from the simplest to the public demonstration.
+Three ways to run ONYX CTI, from the simplest to the public demonstration.
 
 ## 1. Local, with Docker Compose
 

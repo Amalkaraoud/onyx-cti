@@ -1,6 +1,6 @@
 # Architecture
 
-ONYX CTI Community has four parts that share one scoring engine.
+ONYX CTI has four parts that share one scoring engine.
 
 ```mermaid
 flowchart LR

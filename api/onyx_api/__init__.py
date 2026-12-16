@@ -1,4 +1,4 @@
-"""ONYX CTI Community REST API.
+"""ONYX CTI REST API.
 
 The API stores indicators, observations, analyst decisions, known exploited
 vulnerabilities and ATT&CK groups in a relational database (PostgreSQL in

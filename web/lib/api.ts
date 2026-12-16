@@ -1,5 +1,5 @@
 /**
- * Client for the ONYX CTI Community API.
+ * Client for the ONYX CTI API.
  *
  * The access token lives in memory only (never localStorage or cookies): closing or
  * reloading the tab signs the analyst out. Free hosting puts the API to sleep when

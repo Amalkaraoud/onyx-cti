@@ -1,6 +1,6 @@
 # Scoring methodology
 
-This document describes algorithm version **3.0.0** of `onyx_engine.scoring`, the ONYX CTI Community scoring model. Every parameter lives in [`engine/onyx_engine/model.py`](../engine/onyx_engine/model.py), with the reason it was chosen. The same text, in shorter form, is on the website's Methodology page, and a test compares that page's constants with the Python module. If they ever differ, the code is right and this page is a bug.
+This document describes algorithm version **3.0.0** of `onyx_engine.scoring`, the ONYX CTI scoring model. Every parameter lives in [`engine/onyx_engine/model.py`](../engine/onyx_engine/model.py), with the reason it was chosen. The same text, in shorter form, is on the website's Methodology page, and a test compares that page's constants with the Python module. If they ever differ, the code is right and this page is a bug.
 
 The same engine runs in three places: the API (`api/`), the dataset builder (`pipeline/`) and the browser, through Pyodide. It imports only the Python standard library, and a test fails if a module imports anything else. See [ADR 0002](adr/0002-same-engine-in-the-browser.md).
 

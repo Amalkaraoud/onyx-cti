@@ -8,7 +8,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "ONYX CTI: explainable threat intelligence", template: "%s · ONYX CTI" },
   description:
-    "ONYX CTI Community: open threat data with provenance, scores you can audit, a lab that shows why two indicators with the same score end up far apart, and an analyst workspace backed by a REST API.",
+    "ONYX CTI: open threat data with provenance, scores you can audit, a lab that shows why two indicators with the same score end up far apart, and an analyst workspace backed by a REST API.",
   robots: { index: true, follow: true },
   referrer: "no-referrer",
 };

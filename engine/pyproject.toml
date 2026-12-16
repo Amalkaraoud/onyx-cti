@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "onyx-engine"
 version = "3.0.0"
-description = "ONYX CTI Community: explainable, lineage-aware indicator scoring (standard library only)"
+description = "ONYX CTI: explainable, lineage-aware indicator scoring (standard library only)"
 requires-python = ">=3.12"
 license = "Apache-2.0"
 authors = [{ name = "Amal Karaoud" }]

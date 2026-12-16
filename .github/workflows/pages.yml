@@ -6,7 +6,7 @@ name: pages
 #
 # Publication is off until the repository variable ONYX_PUBLISH_PAGES is "true"
 # and Pages is set to "GitHub Actions". The optional variable ONYX_API_URL
-# (for example https://onyx-cti-community-api.onrender.com) connects the
+# (for example https://onyx-cti-api.onrender.com) connects the
 # analyst workspace to the API; without it the workspace explains how to run one.
 
 on:

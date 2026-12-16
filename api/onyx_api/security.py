@@ -21,7 +21,7 @@ SCRYPT_N = 2**14
 SCRYPT_R = 8
 SCRYPT_P = 1
 SCRYPT_LEN = 32
-ISSUER = "onyx-cti-community"
+ISSUER = "onyx-cti"
 AUDIENCE = "onyx-api"
 
 

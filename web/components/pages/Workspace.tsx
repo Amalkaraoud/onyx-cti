@@ -51,7 +51,7 @@ export function Workspace() {
       <div className="stack">
         <div className="notice" role="note">
           <strong>No API is connected to this build. </strong>
-          The workspace needs the ONYX CTI Community API. Run the whole platform locally with one command:
+          The workspace needs the ONYX CTI API. Run the whole platform locally with one command:
         </div>
         <pre className="code">docker compose up --build{"\n"}# then open http://localhost:8080/workspace/</pre>
         <p>See <a href={`${REPO_URL}#run-it-locally`} rel="noopener noreferrer">the README</a> for details.</p>

@@ -1,8 +1,8 @@
 {
-  "name": "onyx-cti-community-web",
+  "name": "onyx-cti-web",
   "version": "1.0.0",
   "private": true,
-  "description": "ONYX CTI Community web client: provenance-first threat intelligence explorer and analyst workspace",
+  "description": "ONYX CTI web client: provenance-first threat intelligence explorer and analyst workspace",
   "license": "Apache-2.0",
   "engines": {
     "node": ">=20.9"
