@@ -48,6 +48,14 @@ jobs:
           path: .cache/onyx-pipeline
           key: onyx-sources-${{ github.run_id }}
           restore-keys: onyx-sources-
+      # The unit tests are written against the committed snapshot (including an unavailable
+      # feed), so they run before the live dataset replaces it.
+      - name: Test the web client against the committed snapshot
+        run: |
+          mkdir -p web/public/data && cp data/snapshot/*.json web/public/data/
+          python -m pip install -e ./engine
+          cd web && npm ci && npm run test
+          rm -rf public/data
       - name: Build the dataset (fails if ATT&CK or KEV cannot be read at all)
         run: |
           python -m pip install -e ./engine -e "./pipeline[dev]"
@@ -68,12 +76,9 @@ jobs:
           else
             echo "::notice::ONYX_API_URL is not set: the workspace will explain how to run the API locally."
           fi
-      - name: Test and build the static site
+      - name: Build the static site
         working-directory: web
-        run: |
-          npm ci
-          npm run test
-          npm run build
+        run: npm run build
       - name: Publication switch
         run: |
           if [ "${{ vars.ONYX_PUBLISH_PAGES }}" = "true" ]; then
