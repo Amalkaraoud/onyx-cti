@@ -1,6 +1,6 @@
 # Threat model
 
-Scope: the public demonstration (static site on GitHub Pages, API on Render,
+Scope: the public demonstration (static site on Render, API on Render,
 PostgreSQL on Neon) and the local Docker deployment. Method: assets, trust
 boundaries, STRIDE per component, then the control that answers each threat and
 how it is tested.
@@ -19,7 +19,7 @@ how it is tested.
 
 ## Trust boundaries
 
-1. Internet → GitHub Pages (static files only).
+1. Internet → Render static site (static files only).
 2. Browser → API (public reads; writes need a bearer token).
 3. API → PostgreSQL (TLS, credentials in the environment).
 4. GitHub Actions → open sources (HTTPS allowlist; data parsed, never executed).

@@ -1,6 +1,6 @@
 # Architecture
 
-ONYX CTI has four parts that share one scoring engine.
+ONYX CTI has four parts that share one scoring engine. The API also publishes what it holds in the formats other security tools read.
 
 ```mermaid
 flowchart LR
@@ -10,10 +10,10 @@ flowchart LR
     EPSS[FIRST EPSS]
     FEO[abuse.ch Feodo]
   end
-  subgraph Build["GitHub Actions"]
+  subgraph Build["Build (Render, CI or local)"]
     PIPE[onyx-pipeline<br/>fetch, validate, score]
   end
-  subgraph Pages["GitHub Pages (static)"]
+  subgraph Static["Render static site"]
     WEB[Next.js export]
     PY[Pyodide + onyx_engine]
   end
@@ -29,13 +29,14 @@ flowchart LR
   API --> DB
   API --- ENG
   WEB --- PY
+  API -->|STIX 2.1, MISP, Sigma, YARA, TAXII 2.1| SOC[SOC tools]
 ```
 
 | Part | Directory | Role | Runtime |
 |---|---|---|---|
 | Scoring engine | `engine/onyx_engine` | Explainable, lineage-aware scoring; indicator canonicalisation; group similarity | Python standard library only |
 | Dataset builder | `pipeline/onyx_pipeline` | Downloads open sources, validates every field, records provenance, writes JSON | Python, GitHub Actions |
-| API | `api/onyx_api` | REST API: public reads, analyst writes, accounts, audit log, live scoring | FastAPI, SQLAlchemy 2, PostgreSQL |
+| API | `api/onyx_api` | REST API: public reads, analyst writes, accounts, audit log, live scoring, exports and a read-only TAXII 2.1 server | FastAPI, SQLAlchemy 2, PostgreSQL |
 | Web client | `web/` | Static explorer, Signal Lab (engine in the browser), analyst workspace | Next.js static export, Pyodide |
 
 ## One engine, three runtimes
@@ -75,7 +76,21 @@ request, so a score never goes stale in the database.
 | Environment | Web | API | Database |
 |---|---|---|---|
 | Local | `docker compose up --build` (nginx, port 8080) | container, port 8000 | PostgreSQL 17 container |
-| Public demonstration | GitHub Pages | Render free web service (`render.yaml`) | Neon free plan |
+| Public demonstration | Render static site (`render.yaml`) | Render free web service (`render.yaml`) | Neon free plan |
 | Tests | Vitest + jsdom; Playwright in CI | pytest with SQLite and PostgreSQL 17 | — |
+
+## Interoperability
+
+| Endpoint | Format | Content |
+|---|---|---|
+| `GET /api/export/indicators.stix.json` | STIX 2.1 bundle | Every exportable indicator; `confidence` is the ONYX score, `x_onyx_state` its freshness state |
+| `GET /api/export/indicators.misp.json` | MISP event (file import) | Every indicator; only `valid` and `degrading` ones flagged for detection |
+| `GET /api/export/rules.sigma.yml` | Sigma (YAML documents) | Rules for `valid` and `degrading` indicators (`?scope=all` for every one) |
+| `GET /api/export/rules.yar` | YARA | One rule, same scope |
+| `GET /taxii2/` and below | TAXII 2.1, read-only | One API root, one collection, paging, `added_after`, `match[id]`, `match[type]`, manifest |
+
+Ids are deterministic, so a partner that imports twice updates the same objects.
+The code is in `api/onyx_api/interop/` (ported from the prototype, see
+[history](history.md)) and `api/onyx_api/routers/interop.py`.
 
 See [deployment](deployment.md) and [hosting](hosting.md).

@@ -4,11 +4,14 @@ Stated plainly so that nobody over-reads the demonstration.
 
 ## Scope
 
-- **A demonstration, not a production CTI platform.** No STIX/TAXII exchange, no
-  connectors to commercial feeds, no case management, no SIEM integration.
-- **Synthetic indicators only on the public instance.** The indicators in the
-  workspace use documentation-reserved values (RFC 5737, RFC 3849, `.example`).
-  Real data is limited to MITRE ATT&CK groups and the CISA KEV catalogue.
+- **A demonstration, not a production CTI platform.** No connectors to commercial
+  feeds, no case management, no SIEM integration. Partner tools can pull indicators
+  from the read-only TAXII 2.1 collection or download STIX, MISP, Sigma and YARA
+  files; nothing is pushed to them (see Interoperability below).
+- **Synthetic indicators in the workspace.** The indicators stored in the API use
+  documentation-reserved values (RFC 5737, RFC 3849, `.example`). Real data comes
+  only from MITRE ATT&CK, CISA KEV, FIRST EPSS and the abuse.ch Feodo Tracker
+  blocklist, shown with its source and retrieval date on the public pages.
 - **The score is a model.** It ranks indicators by evidence, independence and age.
   The weights are documented and testable, not calibrated against ground truth.
   See [methodology](methodology.md).
@@ -17,9 +20,9 @@ Stated plainly so that nobody over-reads the demonstration.
 
 - **EPSS and the Feodo Tracker blocklist are missing from the bundled snapshot.**
   They could not be reached when the snapshot was built; the pipeline records
-  them as unavailable in `data/snapshot/manifest.json`. The Pages workflow
-  fetches them again on every run, so the static site carries them whenever the
-  sources answer.
+  them as unavailable in `data/snapshot/manifest.json`. The static site's build
+  fetches them again at each deploy, so the site carries them whenever the
+  sources answer; the API's vulnerability table keeps the snapshot's values.
 - **The API snapshot is fixed at build time.** Refreshing ATT&CK and KEV in the
   API means rebuilding the snapshot and redeploying, or running
   `python -m onyx_api load-snapshot` against the database.
@@ -54,3 +57,22 @@ Stated plainly so that nobody over-reads the demonstration.
 - **Accessibility is checked by automated rules (axe) and keyboard tests.**
   Automated checks catch part of WCAG 2.2; a manual audit with a screen reader
   has not been done.
+
+## Interoperability
+
+- **Exports are checked for structure, not run in the target tools.** Sigma output
+  is parsed as YAML and YARA output is checked for structure and escaping in the
+  tests; neither has been run in a Sigma backend, a SIEM or a YARA engine.
+- **JA3 fingerprints and CVE identifiers are not in STIX exports.** STIX 2.1
+  patterning has no indicator form for them.
+- **The TAXII server is read-only and minimal.** One API root and one collection;
+  no versions endpoint, no write, no status resources. Error bodies outside
+  TAXII-specific checks use the API's usual JSON shape.
+- **No CVSS scores.** The vulnerability views use CISA KEV and FIRST EPSS; CVSS
+  vectors are not collected.
+
+## Repository
+
+- **The repository is private.** Its history before version 4.0.0 holds files
+  that must not be republished ([ADR 0006](adr/0006-one-repository.md)). The
+  demonstration is deployed from it; the source is shared on request.

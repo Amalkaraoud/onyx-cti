@@ -10,7 +10,7 @@ on free hosting with no payment method.
 
 ## Decision
 
-- The public views are a Next.js static export served by GitHub Pages. They read a
+- The public views are a Next.js static export served by a static host (a Render static site; GitHub Pages works too). They read a
   JSON dataset built in CI and work without the API.
 - The analyst workspace talks to a FastAPI service with PostgreSQL. The service is
   stateless; all state is in the database.
