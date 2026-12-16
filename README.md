@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/images/logo-fss.png" alt="Logo de la Faculté des Sciences de Sfax" width="140">
+</p>
+
 # ONYX CTI
 
 **Explainable threat-intelligence scoring: know why an indicator deserves trust, and when it stops deserving it.**
