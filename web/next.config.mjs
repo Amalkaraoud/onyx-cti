@@ -1,4 +1,4 @@
-/** Static export for GitHub Pages. BASE_PATH is "/CTI-Platform-" there and "" locally. */
+/** Static export. BASE_PATH is "" on Render and locally, "/CTI-Platform-" on GitHub Pages. */
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 /** @type {import('next').NextConfig} */

@@ -2,7 +2,7 @@
 """Check a running ONYX CTI API from the outside (standard library only).
 
     python scripts/smoke_api.py https://onyx-cti-api.onrender.com
-    ONYX_SMOKE_USER=amal ONYX_SMOKE_PASSWORD=... python scripts/smoke_api.py URL --origin https://<user>.github.io
+    ONYX_SMOKE_USER=amal ONYX_SMOKE_PASSWORD=... python scripts/smoke_api.py URL --origin https://onyx-cti-web.onrender.com
 
 Read checks need no account. With credentials it also signs in and reads /api/auth/me;
 it writes nothing unless --write is given (then it adds one decision to a synthetic indicator).

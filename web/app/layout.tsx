@@ -20,7 +20,7 @@ const API_ORIGIN = (() => {
   try { return API_URL ? new URL(API_URL).origin : ""; } catch { return ""; }
 })();
 
-// GitHub Pages cannot send HTTP security headers, so the policy is set here.
+// Static hosts (GitHub Pages, and Render without its header rules) may not send HTTP security headers, so the policy is set here.
 // 'wasm-unsafe-eval' lets the self-hosted Python runtime compile WebAssembly;
 // 'unsafe-inline' for scripts is required by the statically exported Next.js runtime.
 const CSP = [

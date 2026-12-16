@@ -1,0 +1,35 @@
+name: uptime
+
+# Checks the deployed demo from the outside every six hours and on demand. It is off
+# until the repository variables ONYX_API_URL and ONYX_WEB_URL are set (Settings >
+# Secrets and variables > Actions > Variables). Read-only: it signs in to nothing and
+# writes nothing. A failed run sends GitHub's usual failure notification by e-mail.
+# Six-hourly keeps a private repository well inside the free Actions minutes.
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: vars.ONYX_API_URL != '' && vars.ONYX_WEB_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      API: ${{ vars.ONYX_API_URL }}
+      WEB: ${{ vars.ONYX_WEB_URL }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: API (the free instance may need about a minute to wake up)
+        run: python3 scripts/smoke_api.py "$API" --origin "$WEB"
+      - name: Web pages and the in-browser engine files
+        run: |
+          set -o pipefail
+          for p in "" indicators/ workspace/ methodology/ data/manifest.json pyodide/pyodide.mjs THIRD-PARTY-NOTICES.txt; do
+            curl -sS -o /dev/null --max-time 60 -w '%{http_code} /'"$p"'\n' "${WEB%/}/$p"
+          done | tee web.txt
+          ! grep -v '^200 ' web.txt

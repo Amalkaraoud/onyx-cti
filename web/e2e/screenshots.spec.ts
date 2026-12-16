@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // Captures the screenshots used in the README and docs. Run with SCREENSHOTS=1.
-// CI uploads them as the "screenshots" artifact; scripts/windows/Update-OnyxScreenshots.ps1
+// CI uploads them as the "screenshots" artifact; Finalize-ONYX.ps1 (kept outside the repository)
 // copies them into docs/images in a signed commit.
 test.skip(!process.env.SCREENSHOTS, "screenshots are only taken on request");
 

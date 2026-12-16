@@ -7,4 +7,4 @@ production, SQLite in tests). Every score it returns is computed on request by
 never shown with a stale score.
 """
 
-__version__ = "1.0.0"
+__version__ = "4.0.0"
