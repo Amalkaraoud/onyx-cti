@@ -1,11 +1,11 @@
-# ONYX CTI Community
+# ONYX CTI
 
 **Explainable threat-intelligence scoring: know why an indicator deserves trust, and when it stops deserving it.**
 
-[![CI](https://github.com/Amalkaraoud/onyx-cti-community/actions/workflows/ci.yml/badge.svg)](https://github.com/Amalkaraoud/onyx-cti-community/actions/workflows/ci.yml)
+[![CI](https://github.com/Amalkaraoud/CTI-Platform-/actions/workflows/ci.yml/badge.svg)](https://github.com/Amalkaraoud/CTI-Platform-/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-black.svg)](LICENSE)
 
-**Live demonstration:** <https://amalkaraoud.github.io/onyx-cti-community/>
+**Live demonstration:** <https://amalkaraoud.github.io/CTI-Platform-/>
 (the analyst workspace wakes a free API on first use, which takes about a minute)
 
 ![Signal Lab: two indicators with the same starting score diverge as evidence changes](docs/images/signal-lab-divergence.png)
@@ -45,8 +45,8 @@ what it is.
 ## Run it locally
 
 ```bash
-git clone https://github.com/Amalkaraoud/onyx-cti-community.git
-cd onyx-cti-community
+git clone https://github.com/Amalkaraoud/CTI-Platform-.git
+cd CTI-Platform-
 python scripts/gen_env.py   # creates .env with random secrets
 docker compose up --build
 ```

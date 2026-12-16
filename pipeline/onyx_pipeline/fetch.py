@@ -22,7 +22,7 @@ from urllib.parse import urlsplit
 
 from .provenance import ALLOWED_HOSTS
 
-USER_AGENT = "onyx-cti-pipeline/1.0 (+https://github.com/Amalkaraoud/onyx-cti-community)"
+USER_AGENT = "onyx-cti-pipeline/1.0 (+https://github.com/Amalkaraoud/CTI-Platform-)"
 RETRYABLE_STATUS = frozenset({408, 425, 429, 500, 502, 503, 504})
 
 

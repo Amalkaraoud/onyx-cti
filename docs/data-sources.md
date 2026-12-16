@@ -1,6 +1,6 @@
 # Data sources and licences
 
-ONYX CTI Community republishes data, so each source is used only if its terms allow redistribution. The registry of sources, with the date their terms were checked, is [`pipeline/onyx_pipeline/provenance.py`](../pipeline/onyx_pipeline/provenance.py). Every build copies it into `manifest.json`, the API serves it at `/api/meta`, and the Methodology page shows it.
+ONYX CTI republishes data, so each source is used only if its terms allow redistribution. The registry of sources, with the date their terms were checked, is [`pipeline/onyx_pipeline/provenance.py`](../pipeline/onyx_pipeline/provenance.py). Every build copies it into `manifest.json`, the API serves it at `/api/meta`, and the Methodology page shows it.
 
 Terms below were checked on **2026-12-15**. Terms can change: re-check them before relying on this table, and update `terms_checked_on` in the registry when you do.
 

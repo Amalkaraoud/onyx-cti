@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Check a running ONYX CTI Community API from the outside (standard library only).
+"""Check a running ONYX CTI API from the outside (standard library only).
 
-    python scripts/smoke_api.py https://onyx-cti-community-api.onrender.com
+    python scripts/smoke_api.py https://onyx-cti-api.onrender.com
     ONYX_SMOKE_USER=amal ONYX_SMOKE_PASSWORD=... python scripts/smoke_api.py URL --origin https://<user>.github.io
 
 Read checks need no account. With credentials it also signs in and reads /api/auth/me;

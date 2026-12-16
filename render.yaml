@@ -1,10 +1,10 @@
-# Render Blueprint for the ONYX CTI Community API (free web service).
+# Render Blueprint for the ONYX CTI API (free web service).
 # The database is an external PostgreSQL (Neon free plan): paste its connection
 # string when Render asks for DATABASE_URL. Values marked sync: false are asked
 # once, when the Blueprint is created, and are never stored in this repository.
 services:
   - type: web
-    name: onyx-cti-community-api
+    name: onyx-cti-api
     runtime: docker
     plan: free
     region: frankfurt

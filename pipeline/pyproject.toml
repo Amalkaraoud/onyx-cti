@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "onyx-pipeline"
 version = "1.0.0"
-description = "ONYX CTI Community: dataset builder for open threat data, with provenance"
+description = "ONYX CTI: dataset builder for open threat data, with provenance"
 requires-python = ">=3.12"
 license = "Apache-2.0"
 authors = [{ name = "Amal Karaoud" }]

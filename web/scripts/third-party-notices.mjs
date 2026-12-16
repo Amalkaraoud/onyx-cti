@@ -81,7 +81,7 @@ export function render(shipped) {
     "Third-party software shipped in this web site",
     "=============================================",
     "",
-    "ONYX CTI Community is licensed under the Apache License 2.0. The static site",
+    "ONYX CTI is licensed under the Apache License 2.0. The static site",
     "also contains the code below, each under its own licence. Generated at build",
     "time by web/scripts/third-party-notices.mjs from web/package-lock.json.",
     "",

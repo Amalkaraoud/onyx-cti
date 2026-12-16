@@ -11,7 +11,7 @@ is signed.
 
 ## Decision
 
-- ONYX CTI Community starts from a new, independent repository. Its code was
+- ONYX CTI starts from a new, independent repository. Its code was
   written for this edition or rewritten from my own earlier work; it contains no
   document, data or configuration belonging to a third party.
 - Every commit is signed by the author from the first commit.

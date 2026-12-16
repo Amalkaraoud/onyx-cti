@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "onyx-api"
 version = "1.0.0"
-description = "ONYX CTI Community: REST API with authentication, audit log and live, explainable scoring"
+description = "ONYX CTI: REST API with authentication, audit log and live, explainable scoring"
 requires-python = ">=3.12"
 license = "Apache-2.0"
 authors = [{ name = "Amal Karaoud" }]

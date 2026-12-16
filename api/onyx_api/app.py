@@ -91,7 +91,7 @@ def create_app(settings: Settings, snapshot_dir: Path | None = None, seed_on_sta
 
     docs = None if settings.production and settings.read_only else "/api/docs"
     app = FastAPI(
-        title="ONYX CTI Community API",
+        title="ONYX CTI API",
         version=__version__,
         description="Explainable, provenance-aware threat-intelligence scoring. Scores are heuristic "
         "confidence estimates, not probabilities. Synthetic indicators are labelled as such.",
@@ -158,7 +158,7 @@ def create_app(settings: Settings, snapshot_dir: Path | None = None, seed_on_sta
 
     @app.get("/", include_in_schema=False)
     def root() -> dict[str, str]:
-        return {"name": "ONYX CTI Community API", "docs": "/api/docs", "health": "/api/health"}
+        return {"name": "ONYX CTI API", "docs": "/api/docs", "health": "/api/health"}
 
     for router in (public.router, score.router, auth.router, analyst.router):
         app.include_router(router)

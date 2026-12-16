@@ -1,4 +1,4 @@
-# ONYX CTI Community API: FastAPI, PostgreSQL, and the shared scoring engine.
+# ONYX CTI API: FastAPI, PostgreSQL, and the shared scoring engine.
 # Runs as an unprivileged user and listens on $PORT (Render sets it; default 8000).
 FROM python:3.12-slim AS build
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1

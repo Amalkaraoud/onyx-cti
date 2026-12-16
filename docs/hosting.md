@@ -35,7 +35,7 @@ Source: <https://docs.github.com/en/pages/getting-started-with-github-pages/gith
 
 | Fact | Effect on the demonstration |
 |---|---|
-| Pages on GitHub Free needs a public repository | The community repository is public |
+| Pages on GitHub Free needs a public repository | The repository is public |
 | Published sites up to 1 GB; soft bandwidth limit of 100 GB per month | The site is about 15 MB, mostly the Python runtime |
 | Static files only | The API runs elsewhere; the site works read-only without it |
 

@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please report security issues privately through GitHub's
-[private vulnerability reporting](https://github.com/Amalkaraoud/onyx-cti-community/security/advisories/new).
+[private vulnerability reporting](https://github.com/Amalkaraoud/CTI-Platform-/security/advisories/new).
 Do not open a public issue. You can expect a first answer within seven days.
 
 Please do not test against the public demonstration with automated scanners or
