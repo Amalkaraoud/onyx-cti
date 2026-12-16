@@ -47,7 +47,7 @@ export function Dashboard() {
       {cves.status === "ready" && (
         <section className="panel">
           <ColumnChart
-            title="Vulnerabilities added to the CISA KEV catalog per month (last 24 months; the current month is partial)"
+            title="Vulnerabilities added to the CISA KEV catalog per month (current month is partial)"
             description="Monthly count of entries by their date added to the catalog."
             data={monthlyCounts(cves.data.vulnerabilities, generated, 24).map((d) => ({ label: d.month, value: d.count }))}
           />

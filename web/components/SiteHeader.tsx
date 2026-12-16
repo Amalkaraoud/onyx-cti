@@ -1,5 +1,6 @@
 "use client";
 
+import { Finder } from "./Finder";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -39,6 +40,7 @@ export function SiteHeader() {
             ))}
           </ul>
         </nav>
+        <Finder />
       </div>
     </header>
   );
