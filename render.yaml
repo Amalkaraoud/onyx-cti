@@ -58,6 +58,7 @@ services:
         - web/**
         - engine/onyx_engine/**
         - pipeline/onyx_pipeline/**
+        - nlp/onyx_nlp/**
         - data/snapshot/**
     envVars:
       - key: NODE_VERSION

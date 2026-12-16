@@ -4,6 +4,7 @@ WORKDIR /src/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY engine/onyx_engine /src/engine/onyx_engine
+COPY nlp/onyx_nlp /src/nlp/onyx_nlp
 COPY web ./
 # The dataset bundled in the repository (pipeline output); the Render build rebuilds it live.
 COPY data/snapshot ./public/data

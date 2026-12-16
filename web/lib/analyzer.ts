@@ -60,7 +60,8 @@ async function text(path: string): Promise<string> {
 /** True when this deployment ships the model files (about 111 MB). */
 export async function modelAvailable(): Promise<boolean> {
   try {
-    return (await fetch(asset("model/model_quantized.onnx"), { method: "HEAD" })).ok;
+    // Written by prepare-assets in every build, so a build without the model causes no 404.
+    return (JSON.parse(await text("model/status.json")) as { available: boolean }).available;
   } catch {
     return false;
   }

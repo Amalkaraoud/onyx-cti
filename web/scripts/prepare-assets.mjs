@@ -62,8 +62,10 @@ for (const f of ["ort.wasm.min.mjs", "ort-wasm-simd-threaded.mjs", "ort-wasm-sim
 const modelSrc = join(root, "..", "nlp", "model");
 const modelDst = join(pub, "model");
 rmSync(modelDst, { recursive: true, force: true });
-if (existsSync(join(modelSrc, "model_quantized.onnx"))) {
-  mkdirSync(modelDst, { recursive: true });
+const hasModel = existsSync(join(modelSrc, "model_quantized.onnx"));
+mkdirSync(modelDst, { recursive: true });
+writeFileSync(join(modelDst, "status.json"), JSON.stringify({ available: hasModel }));
+if (hasModel) {
   for (const f of ["model_quantized.onnx", "vocab.txt"]) cpSync(join(modelSrc, f), join(modelDst, f));
   cpSync(join(nlpSrc, "techniques.json"), join(modelDst, "techniques.json"));
 }
