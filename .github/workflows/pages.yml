@@ -120,7 +120,8 @@ jobs:
           SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
         run: |
           set -euo pipefail
-          SITE="$(echo "$SITE" | tr '[:upper:]' '[:lower:]')"
+          # Only the host is case-insensitive; the repository path keeps its case.
+          SITE="https://$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]').github.io/${{ github.event.repository.name }}"
           for attempt in 1 2 3 4 5 6; do
             if curl -fsS "$SITE/data/manifest.json" -o manifest.json; then break; fi
             echo "not live yet (attempt $attempt)"; sleep 20
