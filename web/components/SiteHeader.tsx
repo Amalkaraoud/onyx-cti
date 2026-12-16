@@ -17,9 +17,9 @@ const NAV = [
 export function Logo() {
   return (
     <svg className="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-      <circle cx="16" cy="16" r="13" fill="none" stroke="#000" strokeWidth="3" />
-      <circle cx="16" cy="16" r="5" fill="#0072B2" />
-      <path d="M16 3v6M16 23v6M3 16h6M23 16h6" stroke="#000" strokeWidth="2" />
+      <circle cx="16" cy="16" r="13" fill="none" stroke="#54ebdf" strokeWidth="3" />
+      <circle cx="16" cy="16" r="5" fill="#54ebdf" />
+      <path d="M16 3v6M16 23v6M3 16h6M23 16h6" stroke="#54ebdf" strokeWidth="2" />
     </svg>
   );
 }
