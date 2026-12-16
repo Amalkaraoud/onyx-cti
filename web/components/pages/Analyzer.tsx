@@ -56,7 +56,7 @@ export function Analyzer() {
         <textarea id="report" rows={8} maxLength={20000} value={report} onChange={(e) => setReport(e.target.value)} />
       </div>
       <div className="field">
-        <label htmlFor="threshold">Confidence threshold</label>
+        <label htmlFor="threshold">Confidence threshold (figures below: tuning half of the evaluation set)</label>
         <select id="threshold" value={threshold} onChange={(e) => setThreshold(Number(e.target.value))}>
           {THRESHOLDS.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
         </select>
