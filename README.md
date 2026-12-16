@@ -1,19 +1,23 @@
-<p align="center">
-  <img src="docs/images/logo-fss.png" alt="Logo de la Faculté des Sciences de Sfax" width="140">
+<div align="center">
+
+<p>
+  <img src="docs/images/logo-fss.png" alt="Logo de la Faculté des Sciences de Sfax" width="88" align="middle">
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/images/irs-technology.png" alt="I. R. S. Technology" width="220" align="middle">
 </p>
 
 # ONYX CTI
 
 **Explainable threat-intelligence scoring: know why an indicator deserves trust, and when it stops deserving it.**
 
-<p><img src="docs/images/irs-technology.png" alt="I. R. S. Technology" width="257"></p>
+[![CI](https://github.com/Amalkaraoud/onyx-cti/actions/workflows/ci.yml/badge.svg)](https://github.com/Amalkaraoud/onyx-cti/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-334155.svg)](LICENSE)
+
+</div>
 
 ONYX CTI was co-developed by **Amal Karaoud** and **Mahdi Ghozzi** as their final-year project (PFE) at
 **I. R. S. Technology**, for the Bachelor's degree in Computer Systems Engineering,
 Faculty of Sciences of Sfax (2025-2026). The code here has been reworked since the defence.
-
-[![CI](https://github.com/Amalkaraoud/onyx-cti/actions/workflows/ci.yml/badge.svg)](https://github.com/Amalkaraoud/onyx-cti/actions/workflows/ci.yml)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-black.svg)](LICENSE)
 
 **[Live demo](https://amalkaraoud.github.io/onyx-cti/)** · try the
 [SciBERT report analyzer](https://amalkaraoud.github.io/onyx-cti/analyzer/), which runs in your browser
